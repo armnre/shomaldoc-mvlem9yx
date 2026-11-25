@@ -49,7 +49,7 @@ function ProblemCard({ t }: { t: NonNullable<D['thesis']> }) {
 
 function Overview({ d, load }: { d: D; load: () => void }) {
   const t = d.thesis!;
-  const mine = d.reviews.find((r) => r.mine && r.verdict === 'pending');
+  const mine = (d.reviews as { id: string; mine?: boolean; verdict?: string }[]).find((r) => r.mine && r.verdict === 'pending');
   return (
     <div className="grid gap-5 lg:grid-cols-3">
       <div className="space-y-5 lg:col-span-2">
