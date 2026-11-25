@@ -1,5 +1,5 @@
 {
-  "name": "shomaldoc",
+  "name": "shomaldoc-thesis-management",
   "private": true,
   "workspaces": [
     "apps/*",
@@ -10,6 +10,6 @@
     "typecheck": "zitejs check"
   },
   "dependencies": {
-    "zitejs": "0.10.23"
+    "zitejs": "0.9.144"
   }
 }
