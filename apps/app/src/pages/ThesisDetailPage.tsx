@@ -9,9 +9,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@project/components/ui
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@project/components/ui/tabs';
 import ApprovalDateCard from '../components/ApprovalDateCard';
 import ProposalFileCard from '../components/ProposalFileCard';
-import { CaseHeader, ProcessCards, Timeline, Versions } from '../components/CaseFile';
+import { CaseHeader, CaseInfo, ProcessCards, Timeline, Versions } from '../components/CaseFile';
 import ActionPanel from '../components/ActionPanel';
-import NextActorCard from '../components/NextActorCard';
+import { NextStepHero, CommitteeCard } from '../components/NextActorCard';
 import { DefenseChangesCard, GraduationPanel, LockedBanner, TopicChangesCard } from '../components/CaseExtras';
 import { DefenseCard, ReviewForm } from '../components/DefenseCard';
 import { errMsg } from '../lib/format';
@@ -38,7 +38,7 @@ function ProblemCard({ t }: { t: NonNullable<D['thesis']> }) {
   return (
     <Card>
       <CardHeader className="pb-3"><CardTitle className="section-title flex items-center gap-2"><Target className="h-4 w-4 text-primary" />شرح مسئله و اهداف</CardTitle></CardHeader>
-      <CardContent className="grid gap-4 text-sm leading-8 md:grid-cols-2">
+      <CardContent className="grid gap-3 text-sm leading-8 md:grid-cols-2">
         <div className="rounded-xl bg-muted/40 p-4"><div className="mb-1 text-xs font-bold text-muted-foreground">بیان مسئله</div><p className="rtl-content whitespace-pre-wrap">{t.problemStatement || '—'}</p></div>
         <div className="rounded-xl bg-muted/40 p-4"><div className="mb-1 text-xs font-bold text-muted-foreground">اهداف</div><p className="rtl-content whitespace-pre-wrap">{t.objectives || '—'}</p></div>
         {t.programName && <p className="text-muted-foreground md:col-span-2">رشته/گرایش: {t.programName}</p>}
@@ -51,17 +51,22 @@ function Overview({ d, load }: { d: D; load: () => void }) {
   const t = d.thesis!;
   const mine = (d.reviews as { id: string; mine?: boolean; verdict?: string }[]).find((r) => r.mine && r.verdict === 'pending');
   return (
-    <div className="grid gap-5 lg:grid-cols-3">
-      <div className="space-y-5 lg:col-span-2">
-        {!d.allowedActions.length && OWNER[t.status] && <WaitingNotice owner={OWNER[t.status]} />}
-        <ActionPanel thesisId={t.id} departmentId={t.departmentId} supervisorId={t.supervisorId} actions={d.allowedActions} onDone={load} />
-        {mine && t.status === 'REVIEWING' && <ReviewForm reviewId={mine.id} onDone={load} />}
-        <GraduationPanel thesisId={t.id} status={t.status} onChange={load} />
-        <ProblemCard t={t} />
-      </div>
-      <div className="space-y-5">
-        <NextActorCard d={d} />
-        <ApprovalDateCard t={t} canEdit={d.canSetApprovalDate} onDone={load} />
+    <div className="space-y-4 sm:space-y-5">
+      {d.allowedActions.length > 0
+        ? <ActionPanel thesisId={t.id} departmentId={t.departmentId} supervisorId={t.supervisorId} actions={d.allowedActions} onDone={load} />
+        : OWNER[t.status] && <WaitingNotice owner={OWNER[t.status]} />}
+      {mine && t.status === 'REVIEWING' && <ReviewForm reviewId={mine.id} onDone={load} />}
+      <GraduationPanel thesisId={t.id} status={t.status} onChange={load} />
+      <NextStepHero d={d} />
+      <div className="grid gap-4 sm:gap-5 lg:grid-cols-3">
+        <div className="space-y-4 sm:space-y-5 lg:col-span-2">
+          <CaseInfo t={t} />
+          <ProblemCard t={t} />
+        </div>
+        <div className="space-y-4 sm:space-y-5">
+          <CommitteeCard d={d} />
+          <ApprovalDateCard t={t} canEdit={d.canSetApprovalDate} onDone={load} />
+        </div>
       </div>
     </div>
   );
@@ -97,7 +102,7 @@ export default function ThesisDetailPage() {
         <div className="sticky top-0 z-20 -mx-1 bg-background/85 px-1 py-2 backdrop-blur">
           <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto rounded-2xl border bg-card p-1 shadow-sm">
             {TABS.map(({ id: k, label, icon: Icon }) => (
-              <TabsTrigger key={k} value={k} className="shrink-0 gap-2 rounded-xl px-3 py-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              <TabsTrigger key={k} value={k} className="shrink-0 gap-1.5 rounded-xl px-2.5 py-2 text-xs sm:gap-2 sm:px-3 sm:text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 <Icon className="h-4 w-4" />{label}
                 {k === 'overview' && pending > 0 && <span className="rounded-full bg-amber-500 px-1.5 text-[10px] font-bold text-white">{pending}</span>}
               </TabsTrigger>

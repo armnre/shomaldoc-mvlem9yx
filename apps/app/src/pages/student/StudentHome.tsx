@@ -8,7 +8,7 @@ import { Skeleton } from '@project/components/ui/skeleton';
 import { useSession } from '../../lib/session';
 import { errMsg, fa, jalali, STEP_LABELS } from '../../lib/format';
 import { DefenseCard } from '../../components/DefenseCard';
-import { CaseHeader, ProcessCards, Timeline, Versions } from '../../components/CaseFile';
+import { CaseHeader, CaseInfo, ProcessCards, Timeline, Versions } from '../../components/CaseFile';
 import TopicForm from './TopicForm';
 import ProgramPicker from '../../components/ProgramPicker';
 import ApprovalDateCard from '../../components/ApprovalDateCard';
@@ -17,7 +17,7 @@ import NextStepCard from '../../components/NextStepCard';
 import SupervisorPicker from './SupervisorPicker';
 import DocumentSubmit from './DocumentSubmit';
 import ProposalWizard from '../../components/ProposalWizard';
-import NextActorCard from '../../components/NextActorCard';
+import NextActorCard, { CommitteeCard } from '../../components/NextActorCard';
 import IranDocForm from './IranDocForm';
 import ExtensionForm from './ExtensionForm';
 import TopicChangeForm from './TopicChangeForm';
@@ -114,6 +114,7 @@ export default function StudentHome() {
           <TabsContent value="case" className="mt-0 space-y-5">
             {t ? <>
               <NextActorCard d={d} />
+              <div className="grid gap-5 lg:grid-cols-3"><div className="lg:col-span-2"><CaseInfo t={t} /></div><CommitteeCard d={d} /></div>
               <ProposalFileCard d={d} />
               {t.proposalApprovedAt && <ApprovalDateCard t={t} canEdit={false} onDone={load} />}
               {d.canSetProgram && !['PROPOSAL_DRAFT', 'PROPOSAL_REVISION'].includes(s) && <ProgramPicker thesisId={t.id} initial={{ programId: t.programId, faculty: t.programFaculty, major: t.programMajor }} onDone={load} />}

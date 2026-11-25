@@ -29,16 +29,16 @@ export function CaseHeader({ t }: { t: T }) {
     <Card className="animate-in-up overflow-hidden">
       <div className="relative bg-gradient-to-l from-primary via-primary to-[hsl(222_60%_20%)] p-5 text-primary-foreground sm:p-7">
         <div className="pointer-events-none absolute -left-16 -top-16 h-56 w-56 rounded-full bg-sidebar-primary/20 blur-3xl" />
-        <div className="relative flex flex-wrap items-start justify-between gap-4">
+        <div className="relative flex flex-col-reverse items-start gap-3 sm:flex-row sm:justify-between sm:gap-4">
           <div className="min-w-0 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
               <span dir="ltr" className="rounded-md bg-white/10 px-2 py-0.5 font-mono text-xs tracking-wider">{t.code}</span>
               <span className="text-xs opacity-80">مرحلهٔ {fa(idx + 1)} از {fa(STAGES.length)} · {STAGES[idx]?.label}</span>
             </div>
-            <h1 className="text-xl font-extrabold leading-relaxed md:text-2xl">{t.titleFa || 'عنوان ثبت نشده'}</h1>
+            <h1 className="text-lg font-extrabold leading-relaxed sm:text-xl md:text-2xl">{t.titleFa || 'عنوان ثبت نشده'}</h1>
             {t.titleEn && <p dir="ltr" className="text-right text-sm opacity-75">{t.titleEn}</p>}
           </div>
-          <div className="flex flex-col items-end gap-2">
+          <div className="flex flex-wrap items-center gap-2 sm:flex-col sm:items-end">
             <StatusBadge status={t.status} className="border-white/20 bg-white text-sm" />
             {['PROPOSAL_REVIEW', 'EXTENSION_REQUESTED'].includes(t.status) && t.proposalStep && <span className="text-xs opacity-85">در حال بررسی نزد: <b>{STEP_LABELS[t.proposalStep]}</b></span>}
           </div>
@@ -48,9 +48,20 @@ export function CaseHeader({ t }: { t: T }) {
           <span className="text-sm font-bold">{fa(pct)}٪</span>
         </div>
       </div>
-      <CardContent className="space-y-6 p-4 sm:p-6">
+      <CardContent className="p-3 sm:p-5">
         <Stepper status={t.status} />
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      </CardContent>
+    </Card>
+  );
+}
+
+
+export function CaseInfo({ t }: { t: T }) {
+  return (
+    <Card>
+      <CardHeader className="pb-3"><CardTitle className="section-title"><FileText className="h-5 w-5 text-primary" /> مشخصات پرونده</CardTitle></CardHeader>
+      <CardContent className="space-y-4">
+        <div className="grid gap-3 grid-cols-1 sm:grid-cols-2">
           <Field icon={UserRound} label="دانشجو" value={t.studentName} />
           <Field icon={Hash} label="شماره دانشجویی" value={t.studentNumber && fa(t.studentNumber)} />
           <Field icon={Building2} label="گروه آموزشی" value={t.departmentName} />
@@ -58,7 +69,7 @@ export function CaseHeader({ t }: { t: T }) {
           <Field icon={Users} label="استاد مشاور" value={t.advisorName} />
           <Field icon={Tags} label="کلیدواژه‌ها" value={t.keywords} />
         </div>
-        <div className="grid gap-4 rounded-xl border border-dashed p-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 rounded-xl border border-dashed p-4 grid-cols-2">
           <DateField label="تصویب موضوع" iso={t.topicApprovedAt} tone="sky" />
           <DateField label="تصویب پروپوزال" iso={t.proposalApprovedAt} tone="violet" />
           <DateField label="تصویب نهایی" iso={t.thesisApprovedAt} tone="green" />
