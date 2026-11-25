@@ -12,12 +12,13 @@
 //     operators: contains, not, in, notIn, lt, lte, gt, gte
 //       `not: null` means "is set". An empty `in: []` matches nothing; an
 //       empty `notIn: []` applies no filter.
-//     sort is currently IGNORED here — it is stripped before the request.
-//       (it does work on zite.auth.findAllUsers). Order in SQL instead.
+//     sort: [{ field: "fieldName", direction: "asc" | "desc" }]
 //     limit defaults to 500, max 2000; offset is a row count (a number)
-//     a filter value of `undefined` is REJECTED (it would query unfiltered
-//       and match an arbitrary record). Check the value first.
+//     a filter value of `undefined` drops that filter and reads as if it weren't
+//       there. Check the value first: `{ owner: user?.id }` signed out reads every row.
 //   .findOne({ id?, filters?, fields? }) → T | undefined
+//     a filter value of `undefined`, or an `undefined` id with no filters, matches
+//       no record and returns undefined
 //   .create({ record }) → T
 //   .update({ id, record }) → { id: string, fields: Partial<T> }
 //   .delete({ id }) → { success: true, id: string }
@@ -102,6 +103,43 @@ export type ZiteAttachmentInput =
   | { url: string; filename?: string }
   | ZiteAttachment;
 
+/** A record in the "Thesis Committee" table, as it is read back. */
+export type ThesisCommitteeRecordType = {
+  id: string;
+  /** Primary field. "Label" */
+  label?: string;
+  thesisId?: string;
+  professorId?: string;
+  committeeRole?: "supervisor" | "advisor" | string;
+  /** "Position". 0 decimal places, format: local (e.g. 1,000,000.50) */
+  position?: number;
+  isActive?: boolean;
+  assignedById?: string;
+  /** "Assigned At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
+  assignedAt?: string;
+  removedById?: string;
+  /** "Removed At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
+  removedAt?: string;
+  note?: string;
+  /** Read-only. "Created". Auto-set when record was created (ISO 8601) */
+  created?: string;
+};
+
+/** What you may write when creating or updating a record in the "Thesis Committee" table. */
+export type ThesisCommitteeRecordInput = {
+  label: string | null;
+  thesisId: string | null;
+  professorId: string | null;
+  committeeRole: "supervisor" | "advisor" | string | null;
+  position: string | number | null;
+  isActive: string | boolean | null;
+  assignedById: string | null;
+  assignedAt: string | Date | null;
+  removedById: string | null;
+  removedAt: string | Date | null;
+  note: string | null;
+};
+
 /** A record in the "Departments" table, as it is read back. */
 export type DepartmentsRecordType = {
   id: string;
@@ -109,14 +147,14 @@ export type DepartmentsRecordType = {
   name?: string;
   faculty?: string;
   programs?: ("کارشناسی ارشد" | "دکتری" | string)[];
+  /** Links to faculties ("Faculties"). "Faculty Ref" */
+  facultyRef?: string | string[];
   /** Links to profiles ("Profiles"). "Profiles" */
   profiles?: string | string[];
   /** Links to theses ("Theses"). "Theses" */
   theses?: string | string[];
   /** Links to programs ("Programs"). "Programs (1)" */
   programs1?: string | string[];
-  /** Links to faculties ("Faculties"). "Faculty Ref" */
-  facultyRef?: string | string[];
 };
 
 /** What you may write when creating or updating a record in the "Departments" table. */
@@ -124,10 +162,10 @@ export type DepartmentsRecordInput = {
   name: string | null;
   faculty: string | null;
   programs: "کارشناسی ارشد" | "دکتری" | string | ("کارشناسی ارشد" | "دکتری" | string)[] | null;
+  facultyRef: string | string[] | null;
   profiles: string | string[] | null;
   theses: string | string[] | null;
   programs1: string | string[] | null;
-  facultyRef: string | string[] | null;
 };
 
 /** A record in the "Profiles" table, as it is read back. */
@@ -136,8 +174,6 @@ export type ProfilesRecordType = {
   /** Primary field. "Full Name" */
   fullName?: string;
   roles?: ("student" | "professor" | "group_manager" | "graduate_office" | "finance" | "reviewer" | "admin" | string)[];
-  /** Links to departments ("Departments"). "Department" */
-  department?: string | string[];
   studentNumber?: string;
   nationalCode?: string;
   programName?: string;
@@ -154,19 +190,20 @@ export type ProfilesRecordType = {
   lockedUntil?: string;
   mustChangePassword?: boolean;
   disabled?: boolean;
-  /** Links to programs ("Programs"). "Program" */
-  program?: string | string[];
   email?: string;
   phone?: string;
   notifyEmail?: boolean;
   notifySms?: boolean;
+  /** Links to departments ("Departments"). "Department" */
+  department?: string | string[];
+  /** Links to programs ("Programs"). "Program" */
+  program?: string | string[];
 };
 
 /** What you may write when creating or updating a record in the "Profiles" table. */
 export type ProfilesRecordInput = {
   fullName: string | null;
   roles: "student" | "professor" | "group_manager" | "graduate_office" | "finance" | "reviewer" | "admin" | string | ("student" | "professor" | "group_manager" | "graduate_office" | "finance" | "reviewer" | "admin" | string)[] | null;
-  department: string | string[] | null;
   studentNumber: string | null;
   nationalCode: string | null;
   programName: string | null;
@@ -180,11 +217,12 @@ export type ProfilesRecordInput = {
   lockedUntil: string | Date | null;
   mustChangePassword: string | boolean | null;
   disabled: string | boolean | null;
-  program: string | string[] | null;
   email: string | null;
   phone: string | null;
   notifyEmail: string | boolean | null;
   notifySms: string | boolean | null;
+  department: string | string[] | null;
+  program: string | string[] | null;
 };
 
 /** A record in the "Theses" table, as it is read back. */
@@ -192,8 +230,6 @@ export type ThesesRecordType = {
   id: string;
   /** Primary field. "Thesis Code" */
   thesisCode?: string;
-  /** Links to departments ("Departments"). "Department" */
-  department?: string | string[];
   titleFa?: string;
   titleEn?: string;
   keywords?: string;
@@ -207,18 +243,6 @@ export type ThesesRecordType = {
   topicApprovedAt?: string;
   /** "Proposal Approved At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
   proposalApprovedAt?: string;
-  /** "Approval Date Set By". Profile id of who manually recorded the official proposal approval date */
-  approvalDateSetById?: string;
-  /** "Approval Date Set At". Date+time field (ISO 8601 timestamp), system time the official date was recorded */
-  approvalDateSetAt?: string;
-  /** JSON draft of the multi-step proposal form (answers, committee, files) — server-side autosave. */
-  proposalDraft?: string;
-  /** Links to supervisorRequests ("Supervisor Requests"). "Supervisor Requests" */
-  supervisorRequests?: string | string[];
-  /** Links to documentVersions ("Document Versions"). "Document Versions" */
-  documentVersions?: string | string[];
-  /** Links to auditLogs ("Audit Logs"). "Audit Logs" */
-  auditLogs?: string | string[];
   studentId?: string;
   supervisorId?: string;
   advisorId?: string;
@@ -228,10 +252,6 @@ export type ThesesRecordType = {
   allowedTerms?: number;
   /** "Thesis Approved At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
   thesisApprovedAt?: string;
-  /** Links to iranDocRecords ("IranDoc Records"). "IranDoc Records" */
-  iranDocRecords?: string | string[];
-  /** Links to extensions ("Extensions"). "Extensions" */
-  extensions?: string | string[];
   /** "Similarity Percent". 1 decimal places, format: local (e.g. 1,000,000.50) */
   similarityPercent?: number;
   plagiarismReport?: ZiteAttachment[];
@@ -244,16 +264,32 @@ export type ThesesRecordType = {
   minutesPdf?: ZiteAttachment[];
   /** "Defended At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
   defendedAt?: string;
-  /** Links to reviews ("Reviews"). "Reviews" */
-  reviews?: string | string[];
-  /** Links to programs ("Programs"). "Program" */
-  program?: string | string[];
   formAnswers?: string;
   isLocked?: boolean;
   /** "Completed At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
   completedAt?: string;
   /** "Graduated At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
   graduatedAt?: string;
+  approvalDateSetById?: string;
+  /** "Approval Date Set At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
+  approvalDateSetAt?: string;
+  proposalDraft?: string;
+  /** Links to departments ("Departments"). "Department" */
+  department?: string | string[];
+  /** Links to programs ("Programs"). "Program" */
+  program?: string | string[];
+  /** Links to supervisorRequests ("Supervisor Requests"). "Supervisor Requests" */
+  supervisorRequests?: string | string[];
+  /** Links to documentVersions ("Document Versions"). "Document Versions" */
+  documentVersions?: string | string[];
+  /** Links to auditLogs ("Audit Logs"). "Audit Logs" */
+  auditLogs?: string | string[];
+  /** Links to iranDocRecords ("IranDoc Records"). "IranDoc Records" */
+  iranDocRecords?: string | string[];
+  /** Links to extensions ("Extensions"). "Extensions" */
+  extensions?: string | string[];
+  /** Links to reviews ("Reviews"). "Reviews" */
+  reviews?: string | string[];
   /** Links to topicChanges ("Topic Changes"). "Topic Changes" */
   topicChanges?: string | string[];
   /** Links to defenseChanges ("Defense Changes"). "Defense Changes" */
@@ -265,7 +301,6 @@ export type ThesesRecordType = {
 /** What you may write when creating or updating a record in the "Theses" table. */
 export type ThesesRecordInput = {
   thesisCode: string | null;
-  department: string | string[] | null;
   titleFa: string | null;
   titleEn: string | null;
   keywords: string | null;
@@ -276,20 +311,12 @@ export type ThesesRecordInput = {
   supervisorRejections: string | number | null;
   topicApprovedAt: string | Date | null;
   proposalApprovedAt: string | Date | null;
-  approvalDateSetById?: string | null;
-  approvalDateSetAt?: string | Date | null;
-  proposalDraft?: string | null;
-  supervisorRequests: string | string[] | null;
-  documentVersions: string | string[] | null;
-  auditLogs: string | string[] | null;
   studentId: string | null;
   supervisorId: string | null;
   advisorId: string | null;
   termsUsed: string | number | null;
   allowedTerms: string | number | null;
   thesisApprovedAt: string | Date | null;
-  iranDocRecords: string | string[] | null;
-  extensions: string | string[] | null;
   similarityPercent: string | number | null;
   plagiarismReport: ZiteAttachmentInput[] | ZiteAttachmentInput | null;
   defenseDate: string | Date | null;
@@ -298,12 +325,21 @@ export type ThesesRecordInput = {
   defenseGrade: string | null;
   minutesPdf: ZiteAttachmentInput[] | ZiteAttachmentInput | null;
   defendedAt: string | Date | null;
-  reviews: string | string[] | null;
-  program: string | string[] | null;
   formAnswers: string | null;
   isLocked: string | boolean | null;
   completedAt: string | Date | null;
   graduatedAt: string | Date | null;
+  approvalDateSetById: string | null;
+  approvalDateSetAt: string | Date | null;
+  proposalDraft: string | null;
+  department: string | string[] | null;
+  program: string | string[] | null;
+  supervisorRequests: string | string[] | null;
+  documentVersions: string | string[] | null;
+  auditLogs: string | string[] | null;
+  iranDocRecords: string | string[] | null;
+  extensions: string | string[] | null;
+  reviews: string | string[] | null;
   topicChanges: string | string[] | null;
   defenseChanges: string | string[] | null;
   graduationItems: string | string[] | null;
@@ -314,23 +350,23 @@ export type SupervisorRequestsRecordType = {
   id: string;
   /** Primary field. "Summary" */
   summary?: string;
-  /** Links to theses ("Theses"). "Thesis" */
-  thesis?: string | string[];
   requestStatus?: "pending" | "accepted" | "rejected" | "withdrawn" | string;
   reason?: string;
   /** "Decided At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
   decidedAt?: string;
   professorId?: string;
+  /** Links to theses ("Theses"). "Thesis" */
+  thesis?: string | string[];
 };
 
 /** What you may write when creating or updating a record in the "Supervisor Requests" table. */
 export type SupervisorRequestsRecordInput = {
   summary: string | null;
-  thesis: string | string[] | null;
   requestStatus: "pending" | "accepted" | "rejected" | "withdrawn" | string | null;
   reason: string | null;
   decidedAt: string | Date | null;
   professorId: string | null;
+  thesis: string | string[] | null;
 };
 
 /** A record in the "Document Versions" table, as it is read back. */
@@ -338,8 +374,6 @@ export type DocumentVersionsRecordType = {
   id: string;
   /** Primary field. "Label" */
   label?: string;
-  /** Links to theses ("Theses"). "Thesis" */
-  thesis?: string | string[];
   kind?: "topic" | "literature" | "proposal" | "final" | string;
   /** "Version Number". 0 decimal places, format: local (e.g. 1,000,000.50) */
   versionNumber?: number;
@@ -349,12 +383,13 @@ export type DocumentVersionsRecordType = {
   reviewStatus?: "submitted" | "approved" | "revision" | "superseded" | string;
   reviewComment?: string;
   submittedById?: string;
+  /** Links to theses ("Theses"). "Thesis" */
+  thesis?: string | string[];
 };
 
 /** What you may write when creating or updating a record in the "Document Versions" table. */
 export type DocumentVersionsRecordInput = {
   label: string | null;
-  thesis: string | string[] | null;
   kind: "topic" | "literature" | "proposal" | "final" | string | null;
   versionNumber: string | number | null;
   content: string | null;
@@ -363,6 +398,7 @@ export type DocumentVersionsRecordInput = {
   reviewStatus: "submitted" | "approved" | "revision" | "superseded" | string | null;
   reviewComment: string | null;
   submittedById: string | null;
+  thesis: string | string[] | null;
 };
 
 /** A record in the "Audit Logs" table, as it is read back. */
@@ -370,8 +406,6 @@ export type AuditLogsRecordType = {
   id: string;
   /** Primary field. "Action" */
   action?: string;
-  /** Links to theses ("Theses"). "Thesis" */
-  thesis?: string | string[];
   actorRole?: string;
   fromStatus?: string;
   toStatus?: string;
@@ -380,18 +414,20 @@ export type AuditLogsRecordType = {
   created?: string;
   actorId?: string;
   ipAddress?: string;
+  /** Links to theses ("Theses"). "Thesis" */
+  thesis?: string | string[];
 };
 
 /** What you may write when creating or updating a record in the "Audit Logs" table. */
 export type AuditLogsRecordInput = {
   action: string | null;
-  thesis: string | string[] | null;
   actorRole: string | null;
   fromStatus: string | null;
   toStatus: string | null;
   comment: string | null;
   actorId: string | null;
   ipAddress: string | null;
+  thesis: string | string[] | null;
 };
 
 /** A record in the "Settings" table, as it is read back. */
@@ -443,8 +479,6 @@ export type IranDocRecordsRecordType = {
   id: string;
   /** Primary field. "Tracking Code" */
   trackingCode?: string;
-  /** Links to theses ("Theses"). "Thesis" */
-  thesis?: string | string[];
   /** "Registered On". Date-only field (YYYY-MM-DD string), null when unset, display as "local" format */
   registeredOn?: string;
   receipt?: ZiteAttachment[];
@@ -454,18 +488,20 @@ export type IranDocRecordsRecordType = {
   isActive?: boolean;
   /** Read-only. "Created". Auto-set when record was created (ISO 8601) */
   created?: string;
+  /** Links to theses ("Theses"). "Thesis" */
+  thesis?: string | string[];
 };
 
 /** What you may write when creating or updating a record in the "IranDoc Records" table. */
 export type IranDocRecordsRecordInput = {
   trackingCode: string | null;
-  thesis: string | string[] | null;
   registeredOn: string | Date | null;
   receipt: ZiteAttachmentInput[] | ZiteAttachmentInput | null;
   certificate: ZiteAttachmentInput[] | ZiteAttachmentInput | null;
   reviewStatus: "submitted" | "approved" | "rejected" | string | null;
   reviewComment: string | null;
   isActive: string | boolean | null;
+  thesis: string | string[] | null;
 };
 
 /** A record in the "Extensions" table, as it is read back. */
@@ -473,8 +509,6 @@ export type ExtensionsRecordType = {
   id: string;
   /** Primary field. "Label" */
   label?: string;
-  /** Links to theses ("Theses"). "Thesis" */
-  thesis?: string | string[];
   reason?: string;
   documents?: ZiteAttachment[];
   needsCommission?: boolean;
@@ -488,12 +522,13 @@ export type ExtensionsRecordType = {
   termNumber?: number;
   /** Read-only. "Created". Auto-set when record was created (ISO 8601) */
   created?: string;
+  /** Links to theses ("Theses"). "Thesis" */
+  thesis?: string | string[];
 };
 
 /** What you may write when creating or updating a record in the "Extensions" table. */
 export type ExtensionsRecordInput = {
   label: string | null;
-  thesis: string | string[] | null;
   reason: string | null;
   documents: ZiteAttachmentInput[] | ZiteAttachmentInput | null;
   needsCommission: string | boolean | null;
@@ -504,6 +539,7 @@ export type ExtensionsRecordInput = {
   chain: string | null;
   decisions: string | null;
   termNumber: string | number | null;
+  thesis: string | string[] | null;
 };
 
 /** A record in the "Academic Terms" table, as it is read back. */
@@ -534,8 +570,6 @@ export type ReviewsRecordType = {
   id: string;
   /** Primary field. "Label" */
   label?: string;
-  /** Links to theses ("Theses"). "Thesis" */
-  thesis?: string | string[];
   reviewerId?: string;
   reviewerType?: "internal" | "external" | string;
   verdict?: "pending" | "approve" | "revise" | "reject" | string;
@@ -547,12 +581,13 @@ export type ReviewsRecordType = {
   submittedAt?: string;
   /** "Round". 0 decimal places, format: local (e.g. 1,000,000.50) */
   round?: number;
+  /** Links to theses ("Theses"). "Thesis" */
+  thesis?: string | string[];
 };
 
 /** What you may write when creating or updating a record in the "Reviews" table. */
 export type ReviewsRecordInput = {
   label: string | null;
-  thesis: string | string[] | null;
   reviewerId: string | null;
   reviewerType: "internal" | "external" | string | null;
   verdict: "pending" | "approve" | "revise" | "reject" | string | null;
@@ -561,6 +596,7 @@ export type ReviewsRecordInput = {
   files: ZiteAttachmentInput[] | ZiteAttachmentInput | null;
   submittedAt: string | Date | null;
   round: string | number | null;
+  thesis: string | string[] | null;
 };
 
 /** A record in the "Notifications" table, as it is read back. */
@@ -609,15 +645,14 @@ export type ProgramsRecordType = {
   name?: string;
   specialization?: string;
   degree?: "کارشناسی ارشد" | "دکتری" | string;
-  /** Links to departments ("Departments"). "Department" */
-  department?: string | string[];
   isActive?: boolean;
-  /** "Faculty". Faculty name from the official programs list */
   faculty?: string;
   /** Links to profiles ("Profiles"). "Profiles" */
   profiles?: string | string[];
   /** Links to theses ("Theses"). "Theses" */
   theses?: string | string[];
+  /** Links to departments ("Departments"). "Department" */
+  department?: string | string[];
 };
 
 /** What you may write when creating or updating a record in the "Programs" table. */
@@ -625,11 +660,11 @@ export type ProgramsRecordInput = {
   name: string | null;
   specialization: string | null;
   degree: "کارشناسی ارشد" | "دکتری" | string | null;
-  department: string | string[] | null;
   isActive: string | boolean | null;
-  faculty?: string | null;
+  faculty: string | null;
   profiles: string | string[] | null;
   theses: string | string[] | null;
+  department: string | string[] | null;
 };
 
 /** A record in the "Dynamic Forms" table, as it is read back. */
@@ -656,8 +691,6 @@ export type FormFieldsRecordType = {
   id: string;
   /** Primary field. "Label" */
   label?: string;
-  /** Links to dynamicForms ("Dynamic Forms"). "Form" */
-  form?: string | string[];
   fieldKey?: string;
   fieldType?: "text" | "textarea" | "number" | "select" | "date" | string;
   required?: boolean;
@@ -669,12 +702,13 @@ export type FormFieldsRecordType = {
   /** "Max Length". 1 decimal places, format: local (e.g. 1,000,000.50) */
   maxLength?: number;
   helpText?: string;
+  /** Links to dynamicForms ("Dynamic Forms"). "Form" */
+  form?: string | string[];
 };
 
 /** What you may write when creating or updating a record in the "Form Fields" table. */
 export type FormFieldsRecordInput = {
   label: string | null;
-  form: string | string[] | null;
   fieldKey: string | null;
   fieldType: "text" | "textarea" | "number" | "select" | "date" | string | null;
   required: string | boolean | null;
@@ -683,6 +717,7 @@ export type FormFieldsRecordInput = {
   minLength: string | number | null;
   maxLength: string | number | null;
   helpText: string | null;
+  form: string | string[] | null;
 };
 
 /** A record in the "Topic Changes" table, as it is read back. */
@@ -690,8 +725,6 @@ export type TopicChangesRecordType = {
   id: string;
   /** Primary field. "Label" */
   label?: string;
-  /** Links to theses ("Theses"). "Thesis" */
-  thesis?: string | string[];
   oldTitle?: string;
   newTitle?: string;
   newTitleEn?: string;
@@ -703,12 +736,13 @@ export type TopicChangesRecordType = {
   requestedById?: string;
   /** Read-only. "Created". Auto-set when record was created (ISO 8601) */
   created?: string;
+  /** Links to theses ("Theses"). "Thesis" */
+  thesis?: string | string[];
 };
 
 /** What you may write when creating or updating a record in the "Topic Changes" table. */
 export type TopicChangesRecordInput = {
   label: string | null;
-  thesis: string | string[] | null;
   oldTitle: string | null;
   newTitle: string | null;
   newTitleEn: string | null;
@@ -718,6 +752,7 @@ export type TopicChangesRecordInput = {
   prevStatus: string | null;
   decisions: string | null;
   requestedById: string | null;
+  thesis: string | string[] | null;
 };
 
 /** A record in the "Defense Changes" table, as it is read back. */
@@ -725,8 +760,6 @@ export type DefenseChangesRecordType = {
   id: string;
   /** Primary field. "Label" */
   label?: string;
-  /** Links to theses ("Theses"). "Thesis" */
-  thesis?: string | string[];
   /** "Old Date". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
   oldDate?: string;
   /** "New Date". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
@@ -737,18 +770,20 @@ export type DefenseChangesRecordType = {
   changedById?: string;
   /** Read-only. "Created". Auto-set when record was created (ISO 8601) */
   created?: string;
+  /** Links to theses ("Theses"). "Thesis" */
+  thesis?: string | string[];
 };
 
 /** What you may write when creating or updating a record in the "Defense Changes" table. */
 export type DefenseChangesRecordInput = {
   label: string | null;
-  thesis: string | string[] | null;
   oldDate: string | Date | null;
   newDate: string | Date | null;
   oldLocation: string | null;
   newLocation: string | null;
   reason: string | null;
   changedById: string | null;
+  thesis: string | string[] | null;
 };
 
 /** A record in the "Graduation Items" table, as it is read back. */
@@ -756,8 +791,6 @@ export type GraduationItemsRecordType = {
   id: string;
   /** Primary field. "Label" */
   label?: string;
-  /** Links to theses ("Theses"). "Thesis" */
-  thesis?: string | string[];
   itemKey?: string;
   files?: ZiteAttachment[];
   itemStatus?: "pending" | "submitted" | "verified" | "rejected" | string;
@@ -765,18 +798,20 @@ export type GraduationItemsRecordType = {
   verifiedById?: string;
   /** "Verified At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
   verifiedAt?: string;
+  /** Links to theses ("Theses"). "Thesis" */
+  thesis?: string | string[];
 };
 
 /** What you may write when creating or updating a record in the "Graduation Items" table. */
 export type GraduationItemsRecordInput = {
   label: string | null;
-  thesis: string | string[] | null;
   itemKey: string | null;
   files: ZiteAttachmentInput[] | ZiteAttachmentInput | null;
   itemStatus: "pending" | "submitted" | "verified" | "rejected" | string | null;
   note: string | null;
   verifiedById: string | null;
   verifiedAt: string | Date | null;
+  thesis: string | string[] | null;
 };
 
 /** A record in the "Reminder Rules" table, as it is read back. */
@@ -872,42 +907,6 @@ export type NotificationLogsRecordInput = {
   error: string | null;
 };
 
-/** A record in the "Thesis Committee" table, as it is read back. */
-export type ThesisCommitteeRecordType = {
-  id: string;
-  /** Primary field. "Label" */
-  label?: string;
-  thesisId?: string;
-  professorId?: string;
-  committeeRole?: "supervisor" | "advisor" | string;
-  position?: number;
-  isActive?: boolean;
-  assignedById?: string;
-  /** "Assigned At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
-  assignedAt?: string;
-  removedById?: string;
-  /** "Removed At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
-  removedAt?: string;
-  note?: string;
-  /** Read-only. "Created". Auto-set when record was created (ISO 8601) */
-  created?: string;
-};
-
-/** What you may write when creating or updating a record in the "Thesis Committee" table. */
-export type ThesisCommitteeRecordInput = {
-  label: string | null;
-  thesisId: string | null;
-  professorId: string | null;
-  committeeRole: "supervisor" | "advisor" | string | null;
-  position: number | null;
-  isActive: boolean | null;
-  assignedById: string | null;
-  assignedAt: string | Date | null;
-  removedById: string | null;
-  removedAt: string | Date | null;
-  note: string | null;
-};
-
 export interface ZiteAuthUser {
   id: string;
   name: string;
@@ -918,6 +917,7 @@ export interface ZiteAuthUser {
 }
 
 export const zite = {
+  thesisCommittee: createTableClient<ThesisCommitteeRecordType, ThesisCommitteeRecordInput>('ThesisCommittee'), // "Thesis Committee"
   departments: createTableClient<DepartmentsRecordType, DepartmentsRecordInput>('Departments'), // "Departments"
   profiles: createTableClient<ProfilesRecordType, ProfilesRecordInput>('Profiles'), // "Profiles"
   theses: createTableClient<ThesesRecordType, ThesesRecordInput>('Theses'), // "Theses"
@@ -942,7 +942,6 @@ export const zite = {
   reminderLogs: createTableClient<ReminderLogsRecordType, ReminderLogsRecordInput>('ReminderLogs'), // "Reminder Logs"
   notificationTemplates: createTableClient<NotificationTemplatesRecordType, NotificationTemplatesRecordInput>('NotificationTemplates'), // "Notification Templates"
   notificationLogs: createTableClient<NotificationLogsRecordType, NotificationLogsRecordInput>('NotificationLogs'), // "Notification Logs"
-  thesisCommittee: createTableClient<ThesisCommitteeRecordType, ThesisCommitteeRecordInput>('ThesisCommittee'), // "Thesis Committee"
   sql: createSqlClient(),
   auth: createAuthClient<ZiteAuthUser>(),
 };

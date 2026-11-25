@@ -165,7 +165,12 @@ export default function ProposalWizard({ d, onDone }: { d: D; onDone: () => void
           </div>
         )}
         {cur === 'program' && <ProgramPicker thesisId={t.id} initial={{ programId: t.programId, faculty: t.programFaculty, major: t.programMajor }} onDone={onDone} />}
-        {cur === 'file' && <FileUploader files={draft.files} onChange={(files) => { const next = { ...draft, files }; setDraft(next); void persist(next); }} />}
+        {cur === 'file' && (
+          <div className="space-y-3">
+            <p className="text-sm text-muted-foreground">فایل کامل پروپوزال را با فرمت PDF یا Word بارگذاری کنید. بدون فایل، ارسال پروپوزال ممکن نیست.</p>
+            <FileUploader docsOnly required files={draft.files} onChange={(files) => { const next = { ...draft, files }; setDraft(next); void persist(next); }} />
+          </div>
+        )}
         {cur === 'review' && (
           <div className="space-y-3 text-sm">
             <ul className="space-y-1">
@@ -173,7 +178,9 @@ export default function ProposalWizard({ d, onDone }: { d: D; onDone: () => void
               {draft.coSupervisorIds.map((id, i) => <li key={id + i}>راهنمای {ORD[i + 1]}: <b>{nameOf(id)}</b></li>)}
               {draft.advisorIds.map((id, i) => <li key={id + i}>مشاور {ORD[i]}: <b>{nameOf(id)}</b></li>)}
               <li>رشته: <b>{t.programName || '—'}</b></li>
-              <li>فایل: <b>{draft.files.map((f) => f.filename).join('، ') || '—'}</b></li>
+              <li className="flex flex-wrap items-center gap-1.5">فایل پروپوزال: {draft.files.length
+                ? draft.files.map((f) => <a key={f.url} href={f.url} target="_blank" rel="noreferrer" className="chip border-emerald-200 bg-emerald-50 text-emerald-700 hover:underline">{f.filename}</a>)
+                : <span className="chip border-red-200 bg-red-50 text-red-700">بارگذاری نشده — الزامی</span>}</li>
             </ul>
             {allErrors.length > 0 && <ul className="list-inside list-disc rounded-md border border-destructive/40 p-3 text-destructive">{allErrors.map((e) => <li key={e}>{e}</li>)}</ul>}
           </div>

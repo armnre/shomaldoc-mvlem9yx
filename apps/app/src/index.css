@@ -20,7 +20,7 @@
     --shadow-xl: calc(var(--shadow-x) * 6) calc(var(--shadow-y) * 6) calc(var(--shadow-blur) * 7) calc(var(--shadow-spread) - 5px) color-mix(in srgb, var(--shadow-color) calc(var(--shadow-opacity) * 100%), transparent);
     --shadow-2xl: calc(var(--shadow-x) * 8) calc(var(--shadow-y) * 8) calc(max(0px, var(--shadow-blur) * 9 - 8px)) calc(var(--shadow-spread) - 12px) color-mix(in srgb, var(--shadow-color) calc(var(--shadow-opacity) * 250%), transparent);
 
-    --background: 220 25% 97%;
+    --background: 222 30% 97.5%;
     --foreground: 222 47% 13%;
     --muted: 220 20% 94%;
     --muted-foreground: 220 12% 42%;
@@ -39,7 +39,7 @@
     --destructive: 0 70% 48%;
     --destructive-foreground: 0 0% 100%;
     --ring: 220 62% 34%;
-    --radius: 0.7rem;
+    --radius: 0.85rem;
     --sidebar-background: 222 55% 15%;
     --sidebar-foreground: 220 25% 88%;
     --sidebar-primary: 42 82% 55%;
@@ -55,8 +55,11 @@
     --chart-5: 150 45% 40%;
     --font-sans: 'Vazirmatn Variable', Tahoma, sans-serif;
     --font-mono: 'Vazirmatn Variable', monospace;
-    --shadow-sm: 0 1px 2px hsl(222 40% 12% / 0.06);
-    --shadow: 0 4px 16px -4px hsl(222 40% 12% / 0.10);
+    --shadow-sm: 0 1px 2px hsl(222 40% 12% / 0.05), 0 1px 1px hsl(222 40% 12% / 0.03);
+    --shadow: 0 1px 2px hsl(222 40% 12% / 0.04), 0 8px 24px -10px hsl(222 40% 12% / 0.14);
+    --success: 152 55% 36%;
+    --warning: 36 92% 46%;
+    --info: 205 78% 44%;
   }
 
   .dark {
@@ -85,5 +88,31 @@
 
 @layer base {
   * { @apply border-border; }
-  body { @apply bg-background text-foreground font-sans antialiased; }
+  html { direction: rtl; }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    text-align: right;
+    font-feature-settings: 'ss01';
+    background-image:
+      radial-gradient(1200px 400px at 100% -10%, hsl(var(--primary) / 0.06), transparent 60%),
+      radial-gradient(800px 300px at 0% 0%, hsl(var(--sidebar-primary) / 0.07), transparent 60%);
+    background-attachment: fixed;
+  }
+  /* User-written content: right-aligned, but each paragraph picks its own direction (mixed Persian/English). */
+  pre, textarea, .rtl-content { text-align: right; unicode-bidi: plaintext; }
+  th, td { text-align: right; }
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  input[type='number'], input[type='email'], input[type='url'], input[type='tel'] { direction: ltr; text-align: right; }
+}
+
+@layer components {
+  .section-title { @apply flex items-center gap-2 text-base font-bold tracking-tight; }
+  .soft-card { @apply rounded-2xl border bg-card shadow-[var(--shadow)]; }
+  .chip { @apply inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap; }
+}
+
+@layer utilities {
+  .animate-in-up { animation: in-up .35s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes in-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 }

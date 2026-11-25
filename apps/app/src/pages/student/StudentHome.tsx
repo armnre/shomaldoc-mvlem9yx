@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Award, CheckCircle2, Hourglass, Info, XCircle } from 'lucide-react';
+import { Award, CheckCircle2, FileStack, FolderKanban, History, Hourglass, Info, ListTodo, XCircle } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@project/components/ui/tabs';
+import ProposalFileCard from '../../components/ProposalFileCard';
 import { thesisDetail, type ThesisDetailOutputType } from 'zitejs/api';
 import { Card, CardContent } from '@project/components/ui/card';
 import { Skeleton } from '@project/components/ui/skeleton';
@@ -22,8 +24,12 @@ import TopicChangeForm from './TopicChangeForm';
 import { DefenseChangesCard, GraduationPanel, LockedBanner, TopicChangesCard } from '../../components/CaseExtras';
 
 const Notice = ({ icon: Icon, title, text, tone = 'text-primary' }: { icon: typeof Info; title: string; text: string; tone?: string }) => (
-  <Card><CardContent className="flex items-start gap-3 p-4 sm:p-6"><Icon className={`mt-0.5 h-6 w-6 shrink-0 ${tone}`} />
-    <div><div className="font-bold">{title}</div><p className="text-sm text-muted-foreground">{text}</p></div></CardContent></Card>
+  <Card className="animate-in-up"><CardContent className="flex items-start gap-4 p-4 sm:p-5">
+    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-muted"><Icon className={`h-5 w-5 ${tone}`} /></span>
+    <div className="space-y-1"><div className="font-bold">{title}</div><p className="text-sm leading-7 text-muted-foreground">{text}</p></div></CardContent></Card>
+);
+const TabBtn = ({ value, icon: Icon, label }: { value: string; icon: typeof Info; label: string }) => (
+  <TabsTrigger value={value} className="flex-1 gap-2 rounded-lg py-2 data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-sm"><Icon className="h-4 w-4" /><span className="hidden sm:inline">{label}</span><span className="sm:hidden text-xs">{label}</span></TabsTrigger>
 );
 
 export default function StudentHome() {
@@ -46,8 +52,8 @@ export default function StudentHome() {
   const waiting: Record<string, string> = {
     WAITING_SUPERVISOR: 'درخواست شما برای استاد راهنما ارسال شده و منتظر پاسخ اوست.',
     GROUP_ASSIGNMENT: 'به دلیل رد مکرر، مدیر گروه استاد راهنمای شما را تعیین خواهد کرد.',
-    GROUP_REVIEW: 'موضوع و استاد راهنما در حال بررسی توسط مدیر گروه است.',
-    LITERATURE_SUPERVISOR_REVIEW: 'پیشینه تحقیق نزد استاد راهنما در حال بررسی است (مرحلهٔ ۱ از ۲).',
+    GROUP_REVIEW: 'پیشینه توسط استاد راهنما تأیید شد؛ موضوع و پیشینهٔ شما برای تصویب نزد مدیر گروه است.',
+    LITERATURE_SUPERVISOR_REVIEW: 'پیشینه تحقیق نزد استاد راهنما در حال بررسی است.',
     LITERATURE_GROUP_REVIEW: 'پیشینه توسط استاد راهنما تأیید شد و نزد مدیر گروه برای تأیید نهایی است (مرحلهٔ ۲ از ۲).',
     PROPOSAL_REVIEW: `پروپوزال نزد ${step} در حال بررسی است.`,
     IRANDOC_REVIEW: 'اطلاعات ایرانداک نزد تحصیلات تکمیلی در حال بررسی است. پس از تأیید، پایان‌نامهٔ شما مصوب می‌شود.',
@@ -65,8 +71,15 @@ export default function StudentHome() {
     <div className="space-y-5 sm:space-y-6">
       {t && <CaseHeader t={t} />}
       <div className="grid items-start gap-5 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-      <aside className="space-y-4 lg:sticky lg:top-24 lg:order-2"><StudentJourney status={s} /></aside>
-      <div className="min-w-0 space-y-5 sm:space-y-6 lg:order-1">
+        <aside className="space-y-4 lg:sticky lg:top-24 lg:order-2"><StudentJourney status={s} /></aside>
+        <Tabs defaultValue="todo" dir="rtl" className="min-w-0 lg:order-1">
+          <TabsList className="mb-5 grid h-auto w-full grid-cols-4 gap-1 rounded-xl bg-muted/70 p-1">
+            <TabBtn value="todo" icon={ListTodo} label="کارتابل" />
+            <TabBtn value="case" icon={FolderKanban} label="پرونده" />
+            <TabBtn value="docs" icon={FileStack} label="مدارک" />
+            <TabBtn value="history" icon={History} label="تاریخچه" />
+          </TabsList>
+          <TabsContent value="todo" className="mt-0 space-y-5">
       <NextStepCard status={s} />
       {['NONE', 'DRAFT', 'SUPERVISOR_REJECTED'].includes(s) && (
         <div className="grid gap-5 xl:grid-cols-2">
@@ -94,24 +107,30 @@ export default function StudentHome() {
       {d.topicChangeAllowed && t && <TopicChangeForm currentTitle={t.titleFa} onDone={load} />}
       {s === 'DEFENDED' && t && <Notice icon={Award} title="تبریک! دفاع شما با موفقیت ثبت شد" text={`نمره: ${fa(t.defenseScore ?? 0)} — درجه: ${t.defenseGrade}. صورتجلسه از بخش «جلسهٔ دفاع» قابل دریافت است.`} />}
       {s === 'THESIS_COMPLETED' && <Notice icon={Hourglass} title="پایان‌نامه تکمیل شد" text="تحصیلات تکمیلی به‌زودی فرآیند فارغ‌التحصیلی را آغاز می‌کند." />}
-      {t && d.canSetProgram && !['PROPOSAL_DRAFT', 'PROPOSAL_REVISION'].includes(s) && <ProgramPicker thesisId={t.id} initial={{ programId: t.programId, faculty: t.programFaculty, major: t.programMajor }} onDone={load} />}
-      {t && t.proposalApprovedAt && <ApprovalDateCard t={t} canEdit={false} onDone={load} />}
       {t && <LockedBanner t={t} />}
       {t && <GraduationPanel thesisId={t.id} status={s} onChange={load} />}
       {['REJECTED', 'CANCELLED'].includes(s) && <Notice icon={XCircle} tone="text-destructive" title="پرونده بسته شده است" text="جزئیات و علت در تاریخچهٔ پرونده ثبت شده است." />}
+          </TabsContent>
+          <TabsContent value="case" className="mt-0 space-y-5">
+            {t ? <>
+              <NextActorCard d={d} />
+              <ProposalFileCard d={d} />
+              {t.proposalApprovedAt && <ApprovalDateCard t={t} canEdit={false} onDone={load} />}
+              {d.canSetProgram && !['PROPOSAL_DRAFT', 'PROPOSAL_REVISION'].includes(s) && <ProgramPicker thesisId={t.id} initial={{ programId: t.programId, faculty: t.programFaculty, major: t.programMajor }} onDone={load} />}
+              <DefenseCard d={d} />
+              <ProcessCards d={d} />
+              <TopicChangesCard items={d.topicChanges} />
+              <DefenseChangesCard items={d.defenseChanges} />
+            </> : <Notice icon={Info} title="پرونده هنوز ایجاد نشده" text="پس از ثبت موضوع، اطلاعات پرونده اینجا نمایش داده می‌شود." />}
+          </TabsContent>
+          <TabsContent value="docs" className="mt-0">
+            {t ? <Versions versions={d.versions} /> : <Notice icon={Info} title="مدرکی ثبت نشده" text="نسخه‌های موضوع، پیشینه، پروپوزال و نسخهٔ نهایی اینجا نمایش داده می‌شود." />}
+          </TabsContent>
+          <TabsContent value="history" className="mt-0">
+            {t ? <Timeline items={d.timeline} requests={d.requests} /> : <Notice icon={Info} title="رویدادی ثبت نشده" text="تاریخچهٔ اقدامات پرونده اینجا نمایش داده می‌شود." />}
+          </TabsContent>
+        </Tabs>
       </div>
-      </div>
-      {t && <DefenseCard d={d} />}
-      {t && <NextActorCard d={d} />}
-      {t && <ProcessCards d={d} />}
-      {t && <TopicChangesCard items={d.topicChanges} />}
-      {t && <DefenseChangesCard items={d.defenseChanges} />}
-      {t && (
-        <div className="grid gap-5 sm:gap-6 lg:grid-cols-3">
-          <div className="lg:col-span-2"><Versions versions={d.versions} /></div>
-          <Timeline items={d.timeline} requests={d.requests} />
-        </div>
-      )}
     </div>
   );
 }

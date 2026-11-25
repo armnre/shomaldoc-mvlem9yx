@@ -11,6 +11,8 @@ import { Skeleton } from '@project/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@project/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@project/components/ui/table';
 import StatusBadge from './StatusBadge';
+import DateChip from './DateChip';
+import StageMini from './StageMini';
 import { errMsg, fa, jalali, STATUS, STEP_LABELS } from '../lib/format';
 
 type Scope = ListThesesInputType['scope'];
@@ -74,16 +76,16 @@ export default function ThesisTable({ scope, inboxOnly }: { scope: Scope; inboxO
         {data?.rows.map((r) => (
           <button key={r.id} type="button" onClick={() => nav(`/thesis/${r.id}`)} className="flex w-full items-center gap-3 rounded-xl border bg-card p-4 text-right shadow-sm transition-colors active:bg-muted">
             <div className="min-w-0 flex-1 space-y-1.5">
-              <div className="flex items-center justify-between gap-2"><span className="font-mono text-[11px] text-muted-foreground">{r.code}</span><span className="text-[11px] text-muted-foreground">{jalali(r.updatedAt)}</span></div>
+              <div className="flex items-center justify-between gap-2"><span className="font-mono text-[11px] text-muted-foreground">{r.code}</span><DateChip iso={r.updatedAt} tone={staleTone(r.updatedAt)} className="py-0 text-[10px]" /></div>
               <div className="line-clamp-2 text-sm font-semibold">{r.titleFa || 'عنوان ثبت نشده'}</div>
               <div className="text-xs text-muted-foreground">{r.studentName || '—'}{r.studentNumber && ` · ${fa(r.studentNumber)}`}</div>
-              <StatusBadge status={r.status} />
+              <div className="flex flex-wrap items-center gap-2"><StatusBadge status={r.status} /><StageMini status={r.status} /></div>
             </div>
             <ChevronLeft className="h-4 w-4 shrink-0 text-muted-foreground" />
           </button>
         ))}
       </div>
-      <div className="hidden overflow-hidden rounded-xl border bg-card md:block">
+      <div className="hidden overflow-hidden rounded-2xl border bg-card shadow md:block">
         <Table>
           <TableHeader>
             <TableRow>
@@ -91,7 +93,7 @@ export default function ThesisTable({ scope, inboxOnly }: { scope: Scope; inboxO
               <TableHead className="text-right">عنوان</TableHead>
               <TableHead className="text-right">دانشجو</TableHead>
               <TableHead className="hidden text-right lg:table-cell">استاد راهنما</TableHead>
-              <TableHead className="text-right">وضعیت</TableHead>
+              <TableHead className="text-right">وضعیت و مرحله</TableHead>
               <TableHead className="hidden text-right md:table-cell">آخرین تغییر</TableHead>
             </TableRow>
           </TableHeader>
@@ -100,16 +102,16 @@ export default function ThesisTable({ scope, inboxOnly }: { scope: Scope; inboxO
               <TableRow key={i}><TableCell colSpan={6}><Skeleton className="h-6 w-full" /></TableCell></TableRow>
             ))}
             {data?.rows.map((r) => (
-              <TableRow key={r.id} className="cursor-pointer" tabIndex={0} onClick={() => nav(`/thesis/${r.id}`)} onKeyDown={(e) => e.key === 'Enter' && nav(`/thesis/${r.id}`)}>
+              <TableRow key={r.id} className="cursor-pointer transition-colors hover:bg-primary/[0.03]" tabIndex={0} onClick={() => nav(`/thesis/${r.id}`)} onKeyDown={(e) => e.key === 'Enter' && nav(`/thesis/${r.id}`)}>
                 <TableCell className="font-mono text-xs">{r.code}</TableCell>
                 <TableCell className="max-w-xs truncate font-medium">{r.titleFa || '—'}</TableCell>
                 <TableCell>{r.studentName || '—'}<div className="text-xs text-muted-foreground">{r.studentNumber && fa(r.studentNumber)}</div></TableCell>
                 <TableCell className="hidden lg:table-cell">{r.supervisorName || '—'}</TableCell>
                 <TableCell>
-                  <StatusBadge status={r.status} />
+                  <div className="flex flex-col items-start gap-1.5"><StatusBadge status={r.status} /><StageMini status={r.status} /></div>
                   {r.status === 'PROPOSAL_REVIEW' && r.proposalStep && <div className="mt-1 text-xs text-muted-foreground">نزد {STEP_LABELS[r.proposalStep]}</div>}
                 </TableCell>
-                <TableCell className="hidden text-sm text-muted-foreground md:table-cell">{jalali(r.updatedAt)}</TableCell>
+                <TableCell className="hidden md:table-cell"><DateChip iso={r.updatedAt} tone={staleTone(r.updatedAt)} relative /></TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -133,4 +135,10 @@ export default function ThesisTable({ scope, inboxOnly }: { scope: Scope; inboxO
       )}
     </div>
   );
+}
+
+/** Older last-change dates draw attention: green (fresh) → amber (a week) → red (two weeks+). */
+function staleTone(iso?: string) {
+  const days = iso ? (Date.now() - new Date(iso).getTime()) / 86_400_000 : 0;
+  return days > 14 ? 'red' as const : days > 7 ? 'amber' as const : 'green' as const;
 }

@@ -56,7 +56,7 @@ export default function DocumentSubmit({ kind, lastComment, onDone }: { kind: Su
           <Textarea id="dc" rows={8} value={content} onChange={(e) => setContent(e.target.value)} />
           {!dynamic && <p className="text-xs text-muted-foreground">{fa(content.trim().length)} نویسه (حداقل ۲۰)</p>}
         </div>
-        <FileUploader files={files} onChange={setFiles} />
+        <FileUploader files={files} onChange={setFiles} docsOnly={kind === 'proposal' || kind === 'final'} required={kind === 'proposal' || kind === 'final'} />
         <Button disabled={!valid || busy} onClick={submit}>{busy ? 'در حال ارسال…' : 'ارسال'}</Button>
       </CardContent>
     </Card>

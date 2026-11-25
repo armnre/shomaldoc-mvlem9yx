@@ -1,12 +1,12 @@
 {
   "project": {
-    "name": "ShomalDoc Thesis Management",
-    "basePublicIdentifier": "c422a6c74b06aa95"
+    "name": "ShomalDoc",
+    "basePublicIdentifier": "9319bcc7d0aa92c8"
   },
   "integrations": {
     "github": {
       "type": "github",
-      "connectionId": "svc_569337"
+      "connectionId": "svc_589384"
     }
   }
 }

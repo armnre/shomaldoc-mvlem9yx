@@ -30,12 +30,7 @@ beforeAll(async () => {
 });
 
 describe('literature review: supervisor then group manager', () => {
-  it('blocks literature before the topic is approved', async () => {
-    expect(await status()).toBe('GROUP_REVIEW');
-    expect((await lit()).status).toBe(403);
-  });
-  it('opens literature after topic approval; GM cannot approve before the supervisor', async () => {
-    await ok('thesisAction', { token: T('gm'), thesisId: id, action: 'group_approve_topic' });
+  it('opens literature right after supervisor acceptance; GM cannot approve before the supervisor', async () => {
     expect(await status()).toBe('LITERATURE_REVIEW');
     expect((await lit()).status).toBe(200);
     expect(await status()).toBe('LITERATURE_SUPERVISOR_REVIEW');
@@ -53,8 +48,8 @@ describe('literature review: supervisor then group manager', () => {
   it('supervisor approval forwards to GM (not final); unauthorised roles are refused', async () => {
     for (const k of ['stu', 'p2', 'go']) expect((await act(k, 'literature_approve')).status, k).toBe(403);
     expect((await act('sup', 'literature_approve')).status).toBe(200);
-    expect(await status()).toBe('LITERATURE_GROUP_REVIEW');
-    expect((await act('sup', 'literature_gm_approve')).status).toBe(403);
+    expect(await status()).toBe('GROUP_REVIEW');
+    expect((await act('sup', 'group_approve_topic')).status).toBe(403);
     const n = await ok<{ nextActor: { roleLabel: string; people: string[] } }>('thesisDetail', { token: T('stu') });
     expect(n.nextActor.roleLabel).toBe('مدیر گروه');
     expect(n.nextActor.people).toContain(`کاربر ${U('gm')}`);
@@ -76,13 +71,13 @@ describe('literature review: supervisor then group manager', () => {
   it('concurrent duplicate approvals apply exactly one transition', async () => {
     const rs = await Promise.all([act('sup', 'literature_approve'), act('sup', 'literature_approve'), act('sup', 'literature_approve')]);
     expect(rs.filter((r) => r.status === 200)).toHaveLength(1);
-    expect(await status()).toBe('LITERATURE_GROUP_REVIEW');
-    expect((await act('gm', 'literature_gm_approve')).status).toBe(200);
+    expect(await status()).toBe('GROUP_REVIEW');
+    expect((await act('gm', 'group_approve_topic')).status).toBe(200);
     expect(await status()).toBe('PROPOSAL_DRAFT');
     const logs = await sql(`SELECT a.action, a."actorRole" FROM "AuditLogs" a JOIN "AuditLogsTheses" l ON l."auditLogsId"=a.id WHERE l."thesesId"::text=$1`, [id]);
     const acts = logs.rows.map((r) => `${r.action}|${r.actorRole}`);
     expect(acts.filter((a) => a === 'literature_approve|supervisor')).toHaveLength(2);
-    expect(acts).toContain('literature_gm_approve|group_manager');
+    expect(acts).toContain('group_approve_topic|group_manager');
     expect(acts).toContain('literature_gm_revision|group_manager');
   });
 });

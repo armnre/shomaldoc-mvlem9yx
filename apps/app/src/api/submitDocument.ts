@@ -32,13 +32,17 @@ export default createEndpoint({
     const rule = RULES[input.kind];
     if (!(rule.from as readonly string[]).includes(t.status ?? '')) forbidden('در وضعیت فعلی پرونده این ارسال مجاز نیست.');
     assertEditable(t);
-    if (input.kind === 'literature' && !t.topicApprovedAt) forbidden('پیش از تأیید موضوع، ارسال پیشینهٔ تحقیق مجاز نیست.');
     if (input.kind === 'proposal') {
       // Both literature approvals (supervisor, then group manager) are required before a proposal can be filed.
       const lit = await zite.documentVersions.findOne({ filters: { thesis: t.id, kind: 'literature', isActive: true } });
       if (!lit || lit.reviewStatus !== 'approved') forbidden('ثبت پروپوزال پیش از تأیید پیشینه توسط استاد راهنما و مدیر گروه مجاز نیست.');
       if (!first(t.program)) bad('دانشکده، رشته و گرایش پرونده را انتخاب کنید.');
       await validateCommittee(t, input.coSupervisorIds ?? [], input.advisorIds ?? []);
+    }
+    if (input.kind === 'proposal' || input.kind === 'final') {
+      const label = input.kind === 'proposal' ? 'پروپوزال' : 'نسخهٔ نهایی';
+      if (input.files.length === 0) bad(`بارگذاری فایل ${label} (Word یا PDF) الزامی است.`);
+      if (!input.files.some((f) => /\.(pdf|docx?)$/i.test(f.filename))) bad(`فایل ${label} باید با فرمت PDF یا Word باشد.`);
     }
     let content = input.content.trim();
     let answersJson: string | undefined;
@@ -52,7 +56,6 @@ export default createEndpoint({
       }
     }
     if (content.length < 20) bad('متن ارسالی باید حداقل ۲۰ نویسه باشد.');
-    if ((input.kind === 'proposal' || input.kind === 'final') && input.files.length === 0) bad('بارگذاری فایل (Word یا PDF) الزامی است.');
     if (input.kind === 'proposal') await applyCommittee(t, input.coSupervisorIds ?? [], input.advisorIds ?? [], p, 'student');
     await newVersion({ thesisId: t.id, kind: input.kind, content, files: input.files, userId: p.id });
     const record: { status: string; proposalStep?: string; formAnswers?: string } = { status: rule.to };

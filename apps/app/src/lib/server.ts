@@ -168,7 +168,7 @@ export async function audit(a: { action: string; actor: string; role: string; th
 // ---------- Notifications ----------
 export const STATUS_FA: Record<string, string> = {
   WAITING_SUPERVISOR: 'در انتظار استاد راهنما', SUPERVISOR_REJECTED: 'رد توسط استاد', GROUP_ASSIGNMENT: 'تخصیص استاد توسط گروه',
-  GROUP_REVIEW: 'بررسی گروه', TOPIC_REVISION: 'اصلاح موضوع', LITERATURE_REVIEW: 'نگارش پیشینه', LITERATURE_SUPERVISOR_REVIEW: 'بررسی پیشینه توسط استاد راهنما', LITERATURE_GROUP_REVIEW: 'بررسی پیشینه توسط مدیر گروه',
+  GROUP_REVIEW: 'تصویب موضوع و پیشینه در گروه', TOPIC_REVISION: 'اصلاح موضوع', LITERATURE_REVIEW: 'نگارش پیشینه', LITERATURE_SUPERVISOR_REVIEW: 'بررسی پیشینه توسط استاد راهنما', LITERATURE_GROUP_REVIEW: 'بررسی پیشینه توسط مدیر گروه',
   LITERATURE_REVISION: 'اصلاح پیشینه', PROPOSAL_DRAFT: 'تدوین پروپوزال', PROPOSAL_REVIEW: 'بررسی پروپوزال', PROPOSAL_REVISION: 'اصلاح پروپوزال',
   IRANDOC_PENDING: 'ثبت ایرانداک', IRANDOC_REVIEW: 'بررسی ایرانداک', THESIS_ACTIVE: 'مصوب و فعال', EXTENSION_REQUIRED: 'نیازمند تمدید',
   EXTENSION_REQUESTED: 'بررسی تمدید', SPECIAL_COMMISSION: 'کمیسیون موارد خاص', FINAL_SUPERVISOR_REVIEW: 'بررسی نسخهٔ نهایی توسط راهنما',
@@ -330,7 +330,7 @@ export async function allowedActions(p: Profile, t: ThesesRecordType): Promise<A
   }
   if (isGM) {
     if (s === 'GROUP_ASSIGNMENT') out.push('group_assign_supervisor');
-    if (s === 'GROUP_REVIEW') out.push('group_approve_topic', 'group_topic_revision', 'group_reject');
+    if (s === 'GROUP_REVIEW') out.push('group_approve_topic', 'group_topic_revision', 'literature_gm_revision', 'group_reject');
     if (t.supervisorId && !['REJECTED', 'CANCELLED'].includes(s ?? '')) out.push('set_advisor');
   }
   if (isSup && s === 'LITERATURE_SUPERVISOR_REVIEW') out.push('literature_approve', 'literature_revision');
@@ -534,11 +534,11 @@ export async function nextActor(t: ThesesRecordType): Promise<NextActor | null> 
       who = { roleLabel: 'استاد راهنمای درخواست‌شده', ids: [r?.professorId ?? ''] }; expected = 'پذیرش یا رد درخواست راهنمایی'; break;
     }
     case 'GROUP_ASSIGNMENT': who = await gm(); expected = 'تخصیص استاد راهنما'; break;
-    case 'GROUP_REVIEW': who = await gm(); expected = 'تأیید موضوع، برگشت برای اصلاح یا رد'; break;
+    case 'GROUP_REVIEW': who = await gm(); expected = 'تصویب موضوع و پیشینه، برگشت برای اصلاح یا رد'; break;
     case 'TOPIC_REVISION': who = student; expected = 'اصلاح و ارسال مجدد موضوع'; where = 'داشبورد دانشجو ← اصلاح موضوع'; break;
     case 'LITERATURE_REVIEW': who = student; expected = 'بارگذاری و ارسال پیشینهٔ تحقیق'; where = 'داشبورد دانشجو ← پیشینهٔ تحقیق'; break;
     case 'LITERATURE_REVISION': who = student; expected = 'اصلاح پیشینه طبق علت برگشت و ارسال مجدد'; where = 'داشبورد دانشجو ← پیشینهٔ تحقیق'; break;
-    case 'LITERATURE_SUPERVISOR_REVIEW': who = sup; expected = 'بررسی پیشینه (مرحلهٔ ۱ از ۲): تأیید یا برگشت با ذکر علت'; break;
+    case 'LITERATURE_SUPERVISOR_REVIEW': who = sup; expected = 'بررسی پیشینه: تأیید و ارجاع به گروه، یا برگشت با ذکر علت'; break;
     case 'LITERATURE_GROUP_REVIEW': who = await gm(); expected = 'بررسی پیشینه (مرحلهٔ ۲ از ۲): تأیید نهایی یا برگشت با ذکر علت'; break;
     case 'PROPOSAL_DRAFT': case 'PROPOSAL_REVISION': who = student; expected = 'تکمیل فرم مرحله‌ای پروپوزال، بارگذاری فایل و ارسال برای بررسی'; where = 'داشبورد دانشجو ← فرم پروپوزال'; break;
     case 'PROPOSAL_REVIEW': case 'EXTENSION_REQUESTED': who = await step(t.proposalStep); expected = s === 'PROPOSAL_REVIEW' ? `بررسی پروپوزال در مرحلهٔ «${STEP_ROLE_FA[t.proposalStep ?? ''] ?? ''}»` : `بررسی تمدید در مرحلهٔ «${STEP_ROLE_FA[t.proposalStep ?? ''] ?? ''}»`; break;

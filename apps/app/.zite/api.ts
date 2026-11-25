@@ -2,14 +2,10 @@
 
 import { createCaller } from 'zitejs/caller';
 
-import type { default as _ListMastersProgramsEp } from '../src/api/listMastersPrograms';
-import type { default as _SetProposalApprovalDateEp } from '../src/api/setProposalApprovalDate';
-import type { default as _SetThesisProgramEp } from '../src/api/setThesisProgram';
-import type { default as _SaveProposalDraftEp } from '../src/api/saveProposalDraft';
 import type { default as _AcademicTermsEp } from '../src/api/academicTerms';
 import type { default as _AdminAuditLogEp } from '../src/api/adminAuditLog';
-import type { default as _AdminListUsersEp } from '../src/api/adminListUsers';
 import type { default as _AdminImportUsersEp } from '../src/api/adminImportUsers';
+import type { default as _AdminListUsersEp } from '../src/api/adminListUsers';
 import type { default as _AdminResetPasswordEp } from '../src/api/adminResetPassword';
 import type { default as _AdminSaveDepartmentEp } from '../src/api/adminSaveDepartment';
 import type { default as _AdminSettingsEp } from '../src/api/adminSettings';
@@ -20,6 +16,7 @@ import type { default as _ChangePasswordEp } from '../src/api/changePassword';
 import type { default as _DashboardStatsEp } from '../src/api/dashboardStats';
 import type { default as _GraduationItemsEp } from '../src/api/graduationItems';
 import type { default as _ListDepartmentsEp } from '../src/api/listDepartments';
+import type { default as _ListMastersProgramsEp } from '../src/api/listMastersPrograms';
 import type { default as _ListProfessorsEp } from '../src/api/listProfessors';
 import type { default as _ListReviewerCandidatesEp } from '../src/api/listReviewerCandidates';
 import type { default as _ListThesesEp } from '../src/api/listTheses';
@@ -40,7 +37,10 @@ import type { default as _RequestSupervisorEp } from '../src/api/requestSupervis
 import type { default as _RequestTopicChangeEp } from '../src/api/requestTopicChange';
 import type { default as _RunRemindersEp } from '../src/api/runReminders';
 import type { default as _RunTermControlEp } from '../src/api/runTermControl';
+import type { default as _SaveProposalDraftEp } from '../src/api/saveProposalDraft';
 import type { default as _SaveThesisDraftEp } from '../src/api/saveThesisDraft';
+import type { default as _SetProposalApprovalDateEp } from '../src/api/setProposalApprovalDate';
+import type { default as _SetThesisProgramEp } from '../src/api/setThesisProgram';
 import type { default as _SetupAdminEp } from '../src/api/setupAdmin';
 import type { default as _SubmitDocumentEp } from '../src/api/submitDocument';
 import type { default as _SubmitIranDocEp } from '../src/api/submitIranDoc';
@@ -57,6 +57,11 @@ type _AdminAuditLogCfg = typeof _AdminAuditLogEp;
 export type AdminAuditLogInputType = NonNullable<_AdminAuditLogCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_AdminAuditLogCfg['execute']>[0]['input'];
 export type AdminAuditLogOutputType = Awaited<ReturnType<_AdminAuditLogCfg['execute']>>;
 export const adminAuditLog = createCaller<AdminAuditLogInputType, AdminAuditLogOutputType>('adminAuditLog');
+
+type _AdminImportUsersCfg = typeof _AdminImportUsersEp;
+export type AdminImportUsersInputType = NonNullable<_AdminImportUsersCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_AdminImportUsersCfg['execute']>[0]['input'];
+export type AdminImportUsersOutputType = Awaited<ReturnType<_AdminImportUsersCfg['execute']>>;
+export const adminImportUsers = createCaller<AdminImportUsersInputType, AdminImportUsersOutputType>('adminImportUsers');
 
 type _AdminListUsersCfg = typeof _AdminListUsersEp;
 export type AdminListUsersInputType = NonNullable<_AdminListUsersCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_AdminListUsersCfg['execute']>[0]['input'];
@@ -82,11 +87,6 @@ type _AdminStructureCfg = typeof _AdminStructureEp;
 export type AdminStructureInputType = NonNullable<_AdminStructureCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_AdminStructureCfg['execute']>[0]['input'];
 export type AdminStructureOutputType = Awaited<ReturnType<_AdminStructureCfg['execute']>>;
 export const adminStructure = createCaller<AdminStructureInputType, AdminStructureOutputType>('adminStructure');
-
-type _AdminImportUsersCfg = typeof _AdminImportUsersEp;
-export type AdminImportUsersInputType = NonNullable<_AdminImportUsersCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_AdminImportUsersCfg['execute']>[0]['input'];
-export type AdminImportUsersOutputType = Awaited<ReturnType<_AdminImportUsersCfg['execute']>>;
-export const adminImportUsers = createCaller<AdminImportUsersInputType, AdminImportUsersOutputType>('adminImportUsers');
 
 type _AdminUpdateUserCfg = typeof _AdminUpdateUserEp;
 export type AdminUpdateUserInputType = NonNullable<_AdminUpdateUserCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_AdminUpdateUserCfg['execute']>[0]['input'];
@@ -117,6 +117,11 @@ type _ListDepartmentsCfg = typeof _ListDepartmentsEp;
 export type ListDepartmentsInputType = NonNullable<_ListDepartmentsCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_ListDepartmentsCfg['execute']>[0]['input'];
 export type ListDepartmentsOutputType = Awaited<ReturnType<_ListDepartmentsCfg['execute']>>;
 export const listDepartments = createCaller<ListDepartmentsInputType, ListDepartmentsOutputType>('listDepartments');
+
+type _ListMastersProgramsCfg = typeof _ListMastersProgramsEp;
+export type ListMastersProgramsInputType = NonNullable<_ListMastersProgramsCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_ListMastersProgramsCfg['execute']>[0]['input'];
+export type ListMastersProgramsOutputType = Awaited<ReturnType<_ListMastersProgramsCfg['execute']>>;
+export const listMastersPrograms = createCaller<ListMastersProgramsInputType, ListMastersProgramsOutputType>('listMastersPrograms');
 
 type _ListProfessorsCfg = typeof _ListProfessorsEp;
 export type ListProfessorsInputType = NonNullable<_ListProfessorsCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_ListProfessorsCfg['execute']>[0]['input'];
@@ -218,10 +223,25 @@ export type RunTermControlInputType = NonNullable<_RunTermControlCfg['inputSchem
 export type RunTermControlOutputType = Awaited<ReturnType<_RunTermControlCfg['execute']>>;
 export const runTermControl = createCaller<RunTermControlInputType, RunTermControlOutputType>('runTermControl');
 
+type _SaveProposalDraftCfg = typeof _SaveProposalDraftEp;
+export type SaveProposalDraftInputType = NonNullable<_SaveProposalDraftCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SaveProposalDraftCfg['execute']>[0]['input'];
+export type SaveProposalDraftOutputType = Awaited<ReturnType<_SaveProposalDraftCfg['execute']>>;
+export const saveProposalDraft = createCaller<SaveProposalDraftInputType, SaveProposalDraftOutputType>('saveProposalDraft');
+
 type _SaveThesisDraftCfg = typeof _SaveThesisDraftEp;
 export type SaveThesisDraftInputType = NonNullable<_SaveThesisDraftCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SaveThesisDraftCfg['execute']>[0]['input'];
 export type SaveThesisDraftOutputType = Awaited<ReturnType<_SaveThesisDraftCfg['execute']>>;
 export const saveThesisDraft = createCaller<SaveThesisDraftInputType, SaveThesisDraftOutputType>('saveThesisDraft');
+
+type _SetProposalApprovalDateCfg = typeof _SetProposalApprovalDateEp;
+export type SetProposalApprovalDateInputType = NonNullable<_SetProposalApprovalDateCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SetProposalApprovalDateCfg['execute']>[0]['input'];
+export type SetProposalApprovalDateOutputType = Awaited<ReturnType<_SetProposalApprovalDateCfg['execute']>>;
+export const setProposalApprovalDate = createCaller<SetProposalApprovalDateInputType, SetProposalApprovalDateOutputType>('setProposalApprovalDate');
+
+type _SetThesisProgramCfg = typeof _SetThesisProgramEp;
+export type SetThesisProgramInputType = NonNullable<_SetThesisProgramCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SetThesisProgramCfg['execute']>[0]['input'];
+export type SetThesisProgramOutputType = Awaited<ReturnType<_SetThesisProgramCfg['execute']>>;
+export const setThesisProgram = createCaller<SetThesisProgramInputType, SetThesisProgramOutputType>('setThesisProgram');
 
 type _SetupAdminCfg = typeof _SetupAdminEp;
 export type SetupAdminInputType = NonNullable<_SetupAdminCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SetupAdminCfg['execute']>[0]['input'];
@@ -252,29 +272,13 @@ type _ThesisDetailCfg = typeof _ThesisDetailEp;
 export type ThesisDetailInputType = NonNullable<_ThesisDetailCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_ThesisDetailCfg['execute']>[0]['input'];
 export type ThesisDetailOutputType = Awaited<ReturnType<_ThesisDetailCfg['execute']>>;
 export const thesisDetail = createCaller<ThesisDetailInputType, ThesisDetailOutputType>('thesisDetail');
-type _SetThesisProgramCfg = typeof _SetThesisProgramEp;
-export type SetThesisProgramInputType = NonNullable<_SetThesisProgramCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SetThesisProgramCfg['execute']>[0]['input'];
-export type SetThesisProgramOutputType = Awaited<ReturnType<_SetThesisProgramCfg['execute']>>;
-export const setThesisProgram = createCaller<SetThesisProgramInputType, SetThesisProgramOutputType>('setThesisProgram');
-type _SaveProposalDraftCfg = typeof _SaveProposalDraftEp;
-export type SaveProposalDraftInputType = NonNullable<_SaveProposalDraftCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SaveProposalDraftCfg['execute']>[0]['input'];
-export type SaveProposalDraftOutputType = Awaited<ReturnType<_SaveProposalDraftCfg['execute']>>;
-export const saveProposalDraft = createCaller<SaveProposalDraftInputType, SaveProposalDraftOutputType>('saveProposalDraft');
-type _SetProposalApprovalDateCfg = typeof _SetProposalApprovalDateEp;
-export type SetProposalApprovalDateInputType = NonNullable<_SetProposalApprovalDateCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SetProposalApprovalDateCfg['execute']>[0]['input'];
-export type SetProposalApprovalDateOutputType = Awaited<ReturnType<_SetProposalApprovalDateCfg['execute']>>;
-export const setProposalApprovalDate = createCaller<SetProposalApprovalDateInputType, SetProposalApprovalDateOutputType>('setProposalApprovalDate');
-type _ListMastersProgramsCfg = typeof _ListMastersProgramsEp;
-export type ListMastersProgramsInputType = NonNullable<_ListMastersProgramsCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_ListMastersProgramsCfg['execute']>[0]['input'];
-export type ListMastersProgramsOutputType = Awaited<ReturnType<_ListMastersProgramsCfg['execute']>>;
-export const listMastersPrograms = createCaller<ListMastersProgramsInputType, ListMastersProgramsOutputType>('listMastersPrograms');
 
 
 export const api = {
   academicTerms,
   adminAuditLog,
-  adminListUsers,
   adminImportUsers,
+  adminListUsers,
   adminResetPassword,
   adminSaveDepartment,
   adminSettings,
@@ -285,6 +289,7 @@ export const api = {
   dashboardStats,
   graduationItems,
   listDepartments,
+  listMastersPrograms,
   listProfessors,
   listReviewerCandidates,
   listTheses,
@@ -305,15 +310,14 @@ export const api = {
   requestTopicChange,
   runReminders,
   runTermControl,
+  saveProposalDraft,
   saveThesisDraft,
+  setProposalApprovalDate,
+  setThesisProgram,
   setupAdmin,
   submitDocument,
   submitIranDoc,
   submitReview,
   thesisAction,
   thesisDetail,
-  listMastersPrograms,
-  setProposalApprovalDate,
-  setThesisProgram,
-  saveProposalDraft,
 };

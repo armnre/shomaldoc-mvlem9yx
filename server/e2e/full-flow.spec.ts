@@ -87,7 +87,7 @@ test('topic registration → graduation', async ({ page, browser }) => {
     if (s === 'GRADUATED') break;
     switch (s) {
       case 'WAITING_SUPERVISOR': await uiAct(browser, U('sup'), id, 'پذیرش راهنمایی'); break;
-      case 'GROUP_REVIEW': await uiAct(browser, U('gm'), id, 'تأیید موضوع'); break;
+      case 'GROUP_REVIEW': await uiAct(browser, U('gm'), id, 'تصویب موضوع و پیشینه (ورود به مرحلهٔ پروپوزال)'); break;
       case 'LITERATURE_REVIEW': await ok('submitDocument', { token: stu, kind: 'literature', content: 'پیشینهٔ تحقیق '.repeat(20), files }); break;
       case 'LITERATURE_SUPERVISOR_REVIEW': await uiAct(browser, U('sup'), id, 'تأیید پیشینه (استاد راهنما) و ارجاع به مدیر گروه'); break;
       case 'LITERATURE_GROUP_REVIEW': await uiAct(browser, U('gm'), id, 'تأیید نهایی پیشینه (مدیر گروه)'); break;

@@ -116,7 +116,7 @@ export default createEndpoint({
         await zite.supervisorRequests.update({ id: req.id, record: { requestStatus: accept ? 'accepted' : 'rejected', reason: comment || null, decidedAt: now } });
         if (accept) {
           upd.supervisorId = p.id;
-          to = 'GROUP_REVIEW';
+          to = 'LITERATURE_REVIEW';
         } else {
           const n = (t.supervisorRejections ?? 0) + 1;
           upd.supervisorRejections = n;
@@ -131,7 +131,7 @@ export default createEndpoint({
         await zite.supervisorRequests.create({
           record: { summary: `${t.thesisCode} → ${prof.fullName ?? ''} (تخصیص گروه)`, thesis: t.id, professorId: prof.id, requestStatus: 'accepted', reason: 'تخصیص توسط مدیر گروه', decidedAt: now },
         });
-        to = 'GROUP_REVIEW';
+        to = 'LITERATURE_REVIEW';
         break;
       }
       case 'group_approve_topic':
@@ -142,7 +142,18 @@ export default createEndpoint({
         }
         upd.topicApprovedAt = now;
         await reviewActiveVersion(t.id, 'topic', 'approved', comment);
-        to = 'LITERATURE_REVIEW';
+        {
+          // Phase 3 approves topic and literature together; the proposal stage opens right after.
+          const lit = await zite.documentVersions.findOne({ filters: { thesis: t.id, kind: 'literature', isActive: true } });
+          if (lit && lit.reviewStatus === 'supervisor_approved') {
+            await reviewActiveVersion(t.id, 'literature', 'approved', comment);
+            to = 'PROPOSAL_DRAFT';
+          } else {
+            // Legacy cases (reached group review under the old order, no supervisor-approved literature yet):
+            // approve the topic and send the student on to write the literature review instead of blocking.
+            to = 'LITERATURE_REVIEW';
+          }
+        }
         break;
       case 'group_topic_revision':
         await reviewActiveVersion(t.id, 'topic', 'revision', comment);
@@ -164,8 +175,8 @@ export default createEndpoint({
         role = 'supervisor';
         const ok = input.action === 'literature_approve';
         await reviewActiveVersion(t.id, 'literature', ok ? 'supervisor_approved' : 'revision', comment);
-        to = ok ? 'LITERATURE_GROUP_REVIEW' : 'LITERATURE_REVISION';
-        if (ok) await notifyT((await groupManagersOf(t)).map((g) => g.id), 'generic', { subject: `پیشینهٔ پرونده ${t.thesisCode ?? ''} منتظر بررسی مدیر گروه`, body: `پیشینهٔ تحقیق «${t.titleFa ?? ''}» توسط استاد راهنما تأیید شد و برای تأیید نهایی به شما ارجاع شد.` }, t.id);
+        to = ok ? 'GROUP_REVIEW' : 'LITERATURE_REVISION';
+        if (ok) await notifyT((await groupManagersOf(t)).map((g) => g.id), 'generic', { subject: `پیشینهٔ پرونده ${t.thesisCode ?? ''} منتظر بررسی مدیر گروه`, body: `پیشینهٔ تحقیق «${t.titleFa ?? ''}» توسط استاد راهنما تأیید شد و برای تصویب موضوع و پیشینه به شما ارجاع شد.` }, t.id);
         break;
       }
       // Literature review — step 2 of 2: the group manager of the case's department. Only this approval opens the proposal stage.
