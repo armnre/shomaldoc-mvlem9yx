@@ -17,11 +17,10 @@ import type { Connected, NeedsConnect } from 'zitejs/runtime';
 
 export type { Connected, NeedsConnect };
 
-export type IntegrationName = 'github' | 'github-2';
+export type IntegrationName = 'github';
 
 export type IntegrationByName = {
   'github': Connected;
-  'github-2': Connected;
 };
 
 export const integrations = createIntegrationsClient<IntegrationByName>();

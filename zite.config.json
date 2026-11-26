@@ -7,10 +7,6 @@
     "github": {
       "type": "github",
       "connectionId": "svc_589384"
-    },
-    "github-2": {
-      "type": "github",
-      "connectionId": "svc_590093"
     }
   }
 }
