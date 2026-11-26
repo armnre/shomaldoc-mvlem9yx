@@ -1,4 +1,6 @@
 import { useSession } from '../../lib/session';
+import { ScrollText } from 'lucide-react';
+import PageHeader from '../../components/PageHeader';
 import { useEffect, useState } from 'react';
 import { useDebounce } from 'use-debounce';
 import { toast } from 'sonner';
@@ -23,8 +25,8 @@ export default function AdminAudit() {
   const pages = d ? Math.max(1, Math.ceil(d.total / d.pageSize)) : 1;
   const st = (s: string) => STATUS[s]?.label ?? s;
   return (
-    <div className="space-y-4">
-      <h1 className="text-xl font-bold sm:text-2xl">گزارش رویدادها (Audit Log)</h1>
+    <div className="space-y-5">
+      <PageHeader icon={ScrollText} title="رویدادهای سامانه" subtitle="ردپای کامل اقدامات کاربران روی پرونده‌ها و تنظیمات." />
       <Input className="w-full sm:max-w-md" placeholder="جستجو: عملیات، کاربر، کد پرونده، توضیح" value={search} onChange={(e) => setSearch(e.target.value)} />
       <div className="space-y-2 md:hidden">
         {!d && <Skeleton className="h-24" />}

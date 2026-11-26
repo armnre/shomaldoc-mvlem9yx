@@ -1,4 +1,6 @@
 import { useSession } from '../../lib/session';
+import { Building2 } from 'lucide-react';
+import PageHeader from '../../components/PageHeader';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { adminSaveDepartment, listDepartments, type ListDepartmentsOutputType } from 'zitejs/api';
@@ -44,8 +46,10 @@ export default function AdminDepartments() {
   const load = useCallback(() => { listDepartments({ token }).then((r) => setDeps(r.departments)).catch((e) => toast.error(errMsg(e))); }, [token]);
   useEffect(load, [load]);
   return (
-    <Card className="mx-auto max-w-3xl">
-      <CardHeader><CardTitle>ساختار دانشگاهی: گروه‌های آموزشی</CardTitle></CardHeader>
+    <div className="mx-auto max-w-4xl space-y-5">
+    <PageHeader icon={Building2} title="گروه‌های آموزشی" subtitle="گروه‌ها و دانشکده‌های سامانه را تعریف و ویرایش کنید." />
+    <Card>
+      <CardHeader className="border-b"><CardTitle className="text-base">فهرست گروه‌ها</CardTitle></CardHeader>
       <CardContent className="space-y-3">
         <Row onSaved={load} />
         <hr />
@@ -54,5 +58,6 @@ export default function AdminDepartments() {
         {deps?.map((d) => <Row key={d.id} d={d} onSaved={load} />)}
       </CardContent>
     </Card>
+    </div>
   );
 }

@@ -17,6 +17,8 @@ beforeAll(async () => {
   process.env.SMTP_HOST = '127.0.0.1';
   process.env.SMTP_PORT = String((smtp.server.address() as AddressInfo).port);
   process.env.SMTP_SECURE = 'false';
+  delete process.env.SMTP_USER; // the server's real .env credentials must not leak into the local sink
+  delete process.env.SMTP_PASS;
   process.env.SMTP_FROM = 'ShomalDoc <noreply@shomal.ac.ir>';
   process.env.SMS_PROVIDER = 'kavenegar';
   process.env.KAVENEGAR_API_KEY = 'test-key';

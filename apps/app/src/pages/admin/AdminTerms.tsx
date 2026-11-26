@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import PageHeader from '../../components/PageHeader';
 import { toast } from 'sonner';
 import { CalendarRange, Play, Plus } from 'lucide-react';
 import { academicTerms, runTermControl, type AcademicTermsOutputType, type RunTermControlOutputType } from 'zitejs/api';
@@ -48,11 +49,7 @@ export default function AdminTerms() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">ترم‌های تحصیلی و کنترل پایان ترم</h1>
-          <p className="text-sm text-muted-foreground">پس از پایان هر ترم، کنترل ترم را اجرا کنید تا پرونده‌های نیازمند تمدید شناسایی شوند.</p>
-        </div>
+      <PageHeader icon={CalendarRange} title="ترم‌های تحصیلی و کنترل پایان ترم" subtitle="پس از پایان هر ترم، کنترل ترم را اجرا کنید تا پرونده‌های نیازمند تمدید شناسایی شوند." actions={<>
         <AlertDialog>
           <AlertDialogTrigger asChild><Button variant="outline" disabled={busy}><Play className="ml-1 h-4 w-4" />اجرای کنترل ترم</Button></AlertDialogTrigger>
           <AlertDialogContent dir="rtl">
@@ -63,7 +60,7 @@ export default function AdminTerms() {
             <AlertDialogFooter className="gap-2"><AlertDialogCancel>انصراف</AlertDialogCancel><AlertDialogAction onClick={run}>اجرا</AlertDialogAction></AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
-      </div>
+      </>} />
       {result && result.flagged.length > 0 && (
         <Card className="border-destructive/30"><CardContent className="space-y-1 p-4 text-sm">
           <div className="font-semibold">پرونده‌های نیازمند تمدید:</div>

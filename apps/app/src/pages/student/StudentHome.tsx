@@ -8,12 +8,13 @@ import { Skeleton } from '@project/components/ui/skeleton';
 import { useSession } from '../../lib/session';
 import { errMsg, fa, jalali, STEP_LABELS } from '../../lib/format';
 import { DefenseCard } from '../../components/DefenseCard';
-import { CaseHeader, CaseInfo, ProcessCards, Timeline, Versions } from '../../components/CaseFile';
+import { CaseInfo, ProcessCards, Timeline, Versions } from '../../components/CaseFile';
 import TopicForm from './TopicForm';
 import ProgramPicker from '../../components/ProgramPicker';
 import ApprovalDateCard from '../../components/ApprovalDateCard';
 import StudentJourney from '../../components/StudentJourney';
-import NextStepCard from '../../components/NextStepCard';
+import StudentHero from '../../components/StudentHero';
+import { Section } from '../../components/PageHeader';
 import SupervisorPicker from './SupervisorPicker';
 import DocumentSubmit from './DocumentSubmit';
 import ProposalWizard from '../../components/ProposalWizard';
@@ -69,7 +70,7 @@ export default function StudentHome() {
 
   return (
     <div className="space-y-5 sm:space-y-6">
-      {t && <CaseHeader t={t} />}
+      <StudentHero t={t} status={s} waitingText={waiting[s] || undefined} name={me.fullName || me.username} />
       <div className="grid items-start gap-5 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
         <aside className="space-y-4 lg:sticky lg:top-24 lg:order-2"><StudentJourney status={s} /></aside>
         <Tabs defaultValue="todo" dir="rtl" className="min-w-0 lg:order-1">
@@ -80,7 +81,6 @@ export default function StudentHome() {
             <TabBtn value="history" icon={History} label="تاریخچه" />
           </TabsList>
           <TabsContent value="todo" className="mt-0 space-y-5">
-      <NextStepCard status={s} />
       {['NONE', 'DRAFT', 'SUPERVISOR_REJECTED'].includes(s) && (
         <div className="grid gap-5 xl:grid-cols-2">
           <TopicForm thesis={t} onSaved={load} />
@@ -98,7 +98,7 @@ export default function StudentHome() {
       {['PROPOSAL_DRAFT', 'PROPOSAL_REVISION'].includes(s) && t && <ProposalWizard d={d} onDone={load} />}
       {s === 'IRANDOC_PENDING' && <IranDocForm lastComment={lastIranDoc?.reviewStatus === 'rejected' ? lastIranDoc.reviewComment : undefined} onDone={load} />}
       {s === 'EXTENSION_REQUIRED' && t && <ExtensionForm termsUsed={t.termsUsed} allowedTerms={t.allowedTerms} commissionTerm={me.commissionTermThreshold - 1} onDone={load} />}
-      {waiting[s] && <Notice icon={Hourglass} title="در انتظار بررسی" text={waiting[s]} />}
+      {waiting[s] && !['THESIS_ACTIVE'].includes(s) && <Notice icon={Hourglass} title="فعلاً اقدامی لازم نیست" text="به محض تغییر وضعیت پرونده، از طریق اعلان باخبر می‌شوید. در این فاصله می‌توانید پرونده، مدارک و تاریخچه را مرور کنید." />}
       {s === 'THESIS_ACTIVE' && t && (
         <Notice icon={CheckCircle2} title="پایان‌نامهٔ شما مصوب و فعال است"
           text={`ترم ${fa(t.termsUsed)} از ${fa(t.allowedTerms)} ترم مجاز. پس از تکمیل نگارش، نسخهٔ نهایی را از فرم زیر ارسال کنید.`} />
@@ -111,17 +111,23 @@ export default function StudentHome() {
       {t && <GraduationPanel thesisId={t.id} status={s} onChange={load} />}
       {['REJECTED', 'CANCELLED'].includes(s) && <Notice icon={XCircle} tone="text-destructive" title="پرونده بسته شده است" text="جزئیات و علت در تاریخچهٔ پرونده ثبت شده است." />}
           </TabsContent>
-          <TabsContent value="case" className="mt-0 space-y-5">
+          <TabsContent value="case" className="mt-0 space-y-8">
             {t ? <>
-              <NextActorCard d={d} />
-              <div className="grid gap-5 lg:grid-cols-3"><div className="lg:col-span-2"><CaseInfo t={t} /></div><CommitteeCard d={d} /></div>
+              <Section title="مشخصات پرونده">
+                <NextActorCard d={d} />
+                <div className="grid gap-5 lg:grid-cols-3"><div className="lg:col-span-2"><CaseInfo t={t} /></div><CommitteeCard d={d} /></div>
+              </Section>
+              <Section title="پروپوزال و تصویب">
               <ProposalFileCard d={d} />
               {t.proposalApprovedAt && <ApprovalDateCard t={t} canEdit={false} onDone={load} />}
               {d.canSetProgram && !['PROPOSAL_DRAFT', 'PROPOSAL_REVISION'].includes(s) && <ProgramPicker thesisId={t.id} initial={{ programId: t.programId, faculty: t.programFaculty, major: t.programMajor }} onDone={load} />}
+              </Section>
+              <Section title="دفاع و فرآیندها">
               <DefenseCard d={d} />
               <ProcessCards d={d} />
               <TopicChangesCard items={d.topicChanges} />
               <DefenseChangesCard items={d.defenseChanges} />
+              </Section>
             </> : <Notice icon={Info} title="پرونده هنوز ایجاد نشده" text="پس از ثبت موضوع، اطلاعات پرونده اینجا نمایش داده می‌شود." />}
           </TabsContent>
           <TabsContent value="docs" className="mt-0">

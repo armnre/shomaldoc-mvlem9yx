@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { BarChart3 } from 'lucide-react';
+import PageHeader from '../components/PageHeader';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, Legend } from 'recharts';
 import { reports, type ReportsOutputType } from 'zitejs/api';
 import { Card, CardContent, CardHeader, CardTitle } from '@project/components/ui/card';
@@ -31,7 +33,7 @@ export default function ReportsPage() {
   };
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">گزارش‌ها</h1>
+      <PageHeader icon={BarChart3} title="گزارش‌ها" subtitle="شاخص‌های کلیدی و خروجی پرونده‌ها." />
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
         <Kpi label="کل پرونده‌ها" value={fa(k.total)} />
         <Kpi label="پرونده‌های در جریان" value={fa(k.active)} />

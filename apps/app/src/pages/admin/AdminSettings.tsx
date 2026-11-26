@@ -8,6 +8,8 @@ import { Label } from '@project/components/ui/label';
 import { Skeleton } from '@project/components/ui/skeleton';
 import { useSession } from '../../lib/session';
 import { errMsg } from '../../lib/format';
+import { Save, Settings } from 'lucide-react';
+import PageHeader from '../../components/PageHeader';
 import ChainEditor from '../../components/ChainEditor';
 import { Textarea } from '@project/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@project/components/ui/select';
@@ -40,18 +42,19 @@ export default function AdminSettings() {
     }
   };
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto max-w-4xl space-y-6 pb-20">
+      <PageHeader icon={Settings} title="قواعد و گردش‌کار" subtitle="مقادیر پایهٔ سامانه و ترتیب مراحل تأیید را تنظیم کنید. تغییرات پس از ذخیره روی درخواست‌های جدید اعمال می‌شود." />
       <Card>
-        <CardHeader><CardTitle>قواعد و مقادیر سامانه</CardTitle></CardHeader>
-        <CardContent className="space-y-4">
+        <CardHeader className="border-b"><CardTitle className="text-base">قواعد و مقادیر سامانه</CardTitle></CardHeader>
+        <CardContent className="space-y-3 pt-5">
           {items.filter((s) => s.kind === 'int' || s.kind === 'count').map((s) => (
-            <div key={s.key} className="grid gap-1.5 sm:grid-cols-[1fr_140px] sm:items-center">
+            <div key={s.key} className="grid gap-1.5 rounded-xl border bg-muted/30 p-3 sm:grid-cols-[1fr_140px] sm:items-center">
               <Label htmlFor={s.key}>{s.description}</Label>
               <Input id={s.key} dir="ltr" inputMode="numeric" value={vals[s.key] ?? ''} onChange={(e) => setVals({ ...vals, [s.key]: e.target.value.replace(/\D/g, '') })} />
             </div>
           ))}
           {items.filter((s) => s.kind === 'status').map((s) => (
-            <div key={s.key} className="grid gap-1.5 sm:grid-cols-[1fr_260px] sm:items-center">
+            <div key={s.key} className="grid gap-1.5 rounded-xl border bg-muted/30 p-3 sm:grid-cols-[1fr_260px] sm:items-center">
               <Label>{s.description}</Label>
               <Select value={vals[s.key]} onValueChange={(v) => setVals({ ...vals, [s.key]: v })}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
@@ -68,15 +71,20 @@ export default function AdminSettings() {
         </CardContent>
       </Card>
       <Card>
-        <CardHeader>
-          <CardTitle>ویرایشگر گردش کار</CardTitle>
+        <CardHeader className="border-b">
+          <CardTitle className="text-base">ویرایشگر گردش کار</CardTitle>
           <p className="text-sm text-muted-foreground">مراحل را بکشید تا ترتیب تغییر کند؛ با دکمه‌ها مرحله اضافه یا حذف کنید. تغییرات روی درخواست‌هایی که از این پس ثبت می‌شوند اعمال می‌شود؛ درخواست‌های جاری با مسیر قبلی خود ادامه می‌یابند.</p>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-4 pt-5">
           {chains.map((c) => <ChainEditor key={c.key} steps={c.key === 'topicChangeChain' ? ['supervisor', 'group_manager'] : STEPS} label={c.description} value={vals[c.key] ?? ''} onChange={(v) => setVals({ ...vals, [c.key]: v })} />)}
         </CardContent>
       </Card>
-      <Button size="lg" onClick={save} disabled={busy || invalid}>{busy ? 'در حال ذخیره…' : 'ذخیره تنظیمات'}</Button>
+      <div className="fixed inset-x-0 bottom-[4.5rem] z-30 border-t bg-card/95 backdrop-blur-md lg:bottom-0 lg:right-[260px]">
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3">
+          <span className="text-xs text-muted-foreground">{invalid ? 'برخی مقادیر نامعتبر یا خالی است.' : 'تغییرات را پیش از خروج ذخیره کنید.'}</span>
+          <Button onClick={save} disabled={busy || invalid}><Save className="ml-1 h-4 w-4" />{busy ? 'در حال ذخیره…' : 'ذخیره تنظیمات'}</Button>
+        </div>
+      </div>
     </div>
   );
 }

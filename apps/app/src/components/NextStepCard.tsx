@@ -3,7 +3,7 @@ import { Card, CardContent } from '@project/components/ui/card';
 import { cn } from '@project/components/lib/utils';
 import { STATUS } from '../lib/format';
 
-const STUDENT_TODO: Record<string, string> = {
+export const STUDENT_TODO: Record<string, string> = {
   NONE: 'موضوع پایان‌نامه را ثبت و استاد راهنما را انتخاب کنید.',
   DRAFT: 'پیش‌نویس موضوع را تکمیل و برای استاد راهنما ارسال کنید.',
   SUPERVISOR_REJECTED: 'استاد قبلی درخواست را نپذیرفت؛ استاد راهنمای دیگری انتخاب کنید.',

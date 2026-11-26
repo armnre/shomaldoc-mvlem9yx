@@ -6,6 +6,8 @@ import { ROLE_LABELS } from '../lib/format';
 import StudentHome from './student/StudentHome';
 import ThesisTable from '../components/ThesisTable';
 import StatsPanel from '../components/StatsPanel';
+import AdminQuickLinks from '../components/AdminQuickLinks';
+import { Section } from '../components/PageHeader';
 
 const INBOX_TITLE: Record<string, string> = {
   professor: 'درخواست‌های راهنمایی، پیشینه، پروپوزال، نسخهٔ نهایی و تمدیدهای منتظر شما',
@@ -29,27 +31,22 @@ export default function Home() {
     );
   if (role === 'student') return <StudentHome />;
   if (role === 'reviewer') return <ReviewerInbox />;
+  const date = new Intl.DateTimeFormat('fa-IR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
   return (
-    <div className="space-y-6 sm:space-y-8">
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-l from-primary to-primary/85 p-4 text-primary-foreground shadow-sm sm:p-7">
-        <div className="absolute -left-10 -top-10 h-40 w-40 rounded-full bg-sidebar-primary/20 blur-2xl" />
-        <div className="relative flex flex-wrap items-end justify-between gap-3">
-          <div className="space-y-1">
-            <p className="text-xs opacity-80">{new Intl.DateTimeFormat('fa-IR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())}</p>
-            <h1 className="text-xl font-extrabold sm:text-2xl">سلام{me.fullName ? `، ${me.fullName}` : ''}</h1>
-            <p className="text-sm opacity-90">{ROLE_LABELS[role]}{me.departmentName ? ` — گروه ${me.departmentName}` : ''}</p>
-          </div>
-          <span className="hidden rounded-full bg-white/15 px-3 py-1 text-xs sm:inline">کارتابل شما موارد منتظر اقدام را نشان می‌دهد</span>
+    <div className="space-y-8">
+      <div className="animate-in-up flex flex-col gap-3 border-b pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1">
+          <p className="text-xs font-medium text-muted-foreground">{date}</p>
+          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">سلام{me.fullName ? `، ${me.fullName}` : ''}</h1>
+          <p className="text-sm text-muted-foreground">{ROLE_LABELS[role]}{me.departmentName ? ` · گروه ${me.departmentName}` : ''}</p>
         </div>
+        <span className="inline-flex w-fit items-center gap-2 rounded-full border bg-card px-3 py-1.5 text-xs text-muted-foreground"><span className="h-2 w-2 rounded-full bg-emerald-500" />سامانه فعال است</span>
       </div>
-      {['group_manager', 'graduate_office', 'admin'].includes(role) && <StatsPanel scope={role as 'admin'} />}
-      <section className="space-y-3">
-        <div>
-          <h2 className="text-lg font-semibold">کارتابل</h2>
-          <p className="text-sm text-muted-foreground">{INBOX_TITLE[role]}</p>
-        </div>
+      {['group_manager', 'graduate_office', 'admin'].includes(role) && <Section title="نمای کلی" hint="وضعیت پرونده‌ها به تفکیک مرحله"><StatsPanel scope={role as 'admin'} /></Section>}
+      {role === 'admin' && <Section title="دسترسی سریع"><AdminQuickLinks /></Section>}
+      <Section title={role === 'admin' ? 'همهٔ پرونده‌ها' : 'کارتابل'} hint={INBOX_TITLE[role]}>
         <ThesisTable scope={role as 'professor'} inboxOnly={role !== 'admin'} />
-      </section>
+      </Section>
       {role === 'professor' && <ReviewerInbox hideWhenEmpty />}
     </div>
   );

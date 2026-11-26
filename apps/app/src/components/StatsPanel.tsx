@@ -1,4 +1,5 @@
 import { useSession } from '../lib/session';
+import { FileCheck2, Gavel, GraduationCap, Layers, Lightbulb, PenLine } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { toast } from 'sonner';
@@ -19,7 +20,7 @@ const groups = (rows: DashboardStatsOutputType['byStatus']) => {
   ];
 };
 
-const ACC = ['border-t-sidebar-primary', 'border-t-sky-500', 'border-t-violet-500', 'border-t-emerald-500', 'border-t-amber-500', 'border-t-primary'];
+const ICONS = [Layers, Lightbulb, FileCheck2, PenLine, Gavel, GraduationCap];
 
 export default function StatsPanel({ scope }: { scope: 'group_manager' | 'graduate_office' | 'admin' }) {
   const { token } = useSession();
@@ -32,14 +33,24 @@ export default function StatsPanel({ scope }: { scope: 'group_manager' | 'gradua
   return (
     <div className="space-y-4">
       <div className="-mx-3 flex snap-x gap-3 overflow-x-auto px-3 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 xl:grid-cols-6">
-        {groups(d.byStatus).map((g, i) => (
-          <Card key={g.label} className={`relative min-w-[9.5rem] shrink-0 snap-start overflow-hidden border-t-4 ${ACC[i]} first:bg-primary first:text-primary-foreground`}>
-            <CardContent className="p-4 sm:p-5">
-              <div className="text-xs leading-5 opacity-75 sm:text-sm">{g.label}</div>
-              <div className="mt-1 text-2xl font-extrabold sm:text-3xl">{fa(g.value)}</div>
-            </CardContent>
-          </Card>
-        ))}
+        {groups(d.byStatus).map((g, i) => {
+          const Icon = ICONS[i];
+          const total = groups(d.byStatus)[0].value || 1;
+          return (
+            <Card key={g.label} className={`min-w-[10rem] shrink-0 snap-start ${i === 0 ? 'border-primary bg-primary text-primary-foreground' : ''}`}>
+              <CardContent className="space-y-3 p-4">
+                <div className="flex items-center justify-between">
+                  <span className={`flex h-8 w-8 items-center justify-center rounded-lg ${i === 0 ? 'bg-white/15' : 'bg-primary/10 text-primary'}`}><Icon className="h-4 w-4" /></span>
+                  {i > 0 && <span className="text-[11px] font-semibold text-muted-foreground">{fa(Math.round((g.value / total) * 100))}٪</span>}
+                </div>
+                <div>
+                  <div className="text-2xl font-extrabold tabular-nums sm:text-3xl">{fa(g.value)}</div>
+                  <div className={`mt-0.5 text-xs leading-5 ${i === 0 ? 'opacity-80' : 'text-muted-foreground'}`}>{g.label}</div>
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
       </div>
       {chart.length > 0 && (
         <Card>
