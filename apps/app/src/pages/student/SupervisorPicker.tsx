@@ -1,9 +1,10 @@
 import { useSession } from '../../lib/session';
+import { Send, UserRoundCheck } from 'lucide-react';
+import FormCard from '../../components/FormCard';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { listProfessors, requestSupervisor, type ListProfessorsOutputType } from 'zitejs/api';
 import { Button } from '@project/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@project/components/ui/card';
 import { Progress } from '@project/components/ui/progress';
 import { Skeleton } from '@project/components/ui/skeleton';
 import { cn } from '@project/components/lib/utils';
@@ -32,12 +33,9 @@ export default function SupervisorPicker({ onDone, rejected }: { onDone: () => v
     }
   };
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">انتخاب استاد راهنما و ارسال</CardTitle>
-        {rejected && <p className="text-sm text-destructive">درخواست قبلی رد شد؛ استاد دیگری انتخاب کنید.</p>}
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <FormCard icon={UserRoundCheck} step="گام ۲" title="انتخاب استاد راهنما" description="استادی با ظرفیت خالی انتخاب کنید؛ درخواست شما مستقیماً برای ایشان ارسال می‌شود."
+      comment={rejected ? 'درخواست قبلی رد شد؛ استاد دیگری انتخاب کنید.' : undefined} commentTone="red"
+      footer={<Button className="w-full sm:w-auto" disabled={!sel || busy} onClick={submit}><Send className="ml-1 h-4 w-4" />{busy ? 'در حال ارسال…' : 'ثبت نهایی موضوع و ارسال درخواست'}</Button>}>
         {!profs && <Skeleton className="h-32" />}
         {profs?.length === 0 && <p className="text-sm text-muted-foreground">هنوز استادی برای گروه شما تعریف نشده است.</p>}
         <div className="space-y-2" role="radiogroup">
@@ -45,7 +43,7 @@ export default function SupervisorPicker({ onDone, rejected }: { onDone: () => v
             const full = p.remaining <= 0;
             return (
               <button key={p.id} type="button" role="radio" aria-checked={sel === p.id} disabled={full} onClick={() => setSel(p.id)}
-                className={cn('w-full rounded-lg border p-3 text-right transition', sel === p.id && 'border-primary ring-2 ring-primary/30', full && 'cursor-not-allowed opacity-50')}>
+                className={cn('w-full rounded-xl border bg-background p-3.5 text-right transition hover:border-primary/40', sel === p.id && 'border-primary bg-primary/5 ring-2 ring-primary/20', full && 'cursor-not-allowed opacity-50')}>
                 <div className="flex items-center justify-between">
                   <span className="font-medium">{p.name}</span>
                   <span className="text-xs text-muted-foreground">{p.rank}</span>
@@ -59,8 +57,6 @@ export default function SupervisorPicker({ onDone, rejected }: { onDone: () => v
           })}
         </div>
         <FileUploader files={files} onChange={setFiles} />
-        <Button className="w-full" disabled={!sel || busy} onClick={submit}>{busy ? 'در حال ارسال…' : 'ثبت نهایی موضوع و ارسال درخواست'}</Button>
-      </CardContent>
-    </Card>
+    </FormCard>
   );
 }

@@ -1,8 +1,9 @@
 import { useState } from 'react';
+import { Replace } from 'lucide-react';
+import FormCard from '../../components/FormCard';
 import { toast } from 'sonner';
 import { requestTopicChange } from 'zitejs/api';
 import { Button } from '@project/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@project/components/ui/card';
 import { Input } from '@project/components/ui/input';
 import { Label } from '@project/components/ui/label';
 import { Textarea } from '@project/components/ui/textarea';
@@ -28,12 +29,16 @@ export default function TopicChangeForm({ currentTitle, onDone }: { currentTitle
       onDone();
     } catch (e) { toast.error(errMsg(e)); } finally { setBusy(false); }
   };
-  if (!open) return <Button variant="outline" onClick={() => setOpen(true)}>درخواست تغییر موضوع</Button>;
+  if (!open) return (
+    <button type="button" onClick={() => setOpen(true)} className="flex w-full items-center gap-3 rounded-2xl border border-dashed bg-card p-4 text-right transition-colors hover:border-primary/50 hover:bg-primary/[0.03]">
+      <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted text-muted-foreground"><Replace className="h-4 w-4" /></span>
+      <div><div className="text-sm font-semibold">درخواست تغییر موضوع</div><div className="text-xs text-muted-foreground">در صورت نیاز به اصلاح عنوان، درخواست خود را ثبت کنید.</div></div>
+    </button>
+  );
   return (
-    <Card>
-      <CardHeader><CardTitle className="text-base">درخواست تغییر موضوع</CardTitle></CardHeader>
-      <CardContent className="space-y-4">
-        <div className="rounded-md bg-muted p-3 text-sm"><span className="text-muted-foreground">موضوع فعلی: </span>{currentTitle}</div>
+    <FormCard icon={Replace} title="درخواست تغییر موضوع"
+      footer={<><Button variant="ghost" onClick={() => setOpen(false)}>انصراف</Button><Button className="sm:min-w-36" disabled={!valid || busy} onClick={submit}>{busy ? 'در حال ارسال…' : 'ارسال درخواست'}</Button></>}>
+        <div className="rounded-xl bg-muted p-3 text-sm leading-7"><span className="text-muted-foreground">موضوع فعلی: </span>{currentTitle}</div>
         <div className="space-y-1.5"><Label htmlFor="nt">عنوان جدید (فارسی)</Label><Input id="nt" value={title} onChange={(e) => setTitle(e.target.value)} /></div>
         <div className="space-y-1.5"><Label htmlFor="nte">عنوان جدید (انگلیسی)</Label><Input id="nte" dir="ltr" value={titleEn} onChange={(e) => setTitleEn(e.target.value)} /></div>
         <div className="space-y-1.5">
@@ -42,11 +47,6 @@ export default function TopicChangeForm({ currentTitle, onDone }: { currentTitle
           <p className="text-xs text-muted-foreground">{fa(reason.trim().length)} نویسه (حداقل ۲۰)</p>
         </div>
         <FileUploader files={files} onChange={setFiles} />
-        <div className="flex gap-2">
-          <Button disabled={!valid || busy} onClick={submit}>{busy ? 'در حال ارسال…' : 'ارسال درخواست'}</Button>
-          <Button variant="ghost" onClick={() => setOpen(false)}>انصراف</Button>
-        </div>
-      </CardContent>
-    </Card>
+    </FormCard>
   );
 }

@@ -1,9 +1,9 @@
 import { useState } from 'react';
+import FormCard from '../../components/FormCard';
 import { toast } from 'sonner';
 import { CalendarClock } from 'lucide-react';
 import { requestExtension } from 'zitejs/api';
 import { Button } from '@project/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@project/components/ui/card';
 import { Label } from '@project/components/ui/label';
 import { Textarea } from '@project/components/ui/textarea';
 import FileUploader, { type UploadedFile } from '../../components/FileUploader';
@@ -29,16 +29,10 @@ export default function ExtensionForm({ termsUsed, allowedTerms, commissionTerm,
     }
   };
   return (
-    <Card className="border-destructive/30">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2"><CalendarClock className="h-5 w-5 text-destructive" />درخواست تمدید</CardTitle>
-        <p className="text-sm text-muted-foreground">
-          شما {fa(termsUsed)} ترم از {fa(allowedTerms)} ترم مجاز را سپری کرده‌اید. برای ادامهٔ پایان‌نامه باید درخواست تمدید ثبت کنید.
-        </p>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <FormCard icon={CalendarClock} title="درخواست تمدید" description={`شما ${fa(termsUsed)} ترم از ${fa(allowedTerms)} ترم مجاز را سپری کرده‌اید. برای ادامهٔ پایان‌نامه باید درخواست تمدید ثبت کنید.`}
+      footer={<Button className="sm:min-w-36" onClick={submit} disabled={reason.trim().length < 20 || (commission && !docs.length) || busy}>{busy ? 'در حال ثبت…' : 'ثبت درخواست تمدید'}</Button>}>
         {commission && (
-          <ol className="list-inside list-decimal space-y-1 rounded-lg bg-accent p-4 text-sm text-accent-foreground">
+          <ol className="list-inside list-decimal space-y-1.5 rounded-xl bg-accent p-4 leading-7 text-sm text-accent-foreground">
             <li>چون از ترم {fa(commissionTerm)} عبور کرده‌اید، درخواست شما ابتدا به کمیسیون موارد خاص می‌رود.</li>
             <li>مدارک توجیهی (گزارش پیشرفت، تأییدیهٔ استاد راهنما و…) را پیوست کنید.</li>
             <li>پس از موافقت کمیسیون، تحصیلات تکمیلی، امور مالی و استاد راهنما درخواست را تأیید می‌کنند.</li>
@@ -50,8 +44,6 @@ export default function ExtensionForm({ termsUsed, allowedTerms, commissionTerm,
           {reason && reason.trim().length < 20 && <p className="text-xs text-destructive">حداقل ۲۰ نویسه توضیح دهید.</p>}
         </div>
         <FileUploader files={docs} onChange={setDocs} />
-        <Button onClick={submit} disabled={reason.trim().length < 20 || (commission && !docs.length) || busy}>{busy ? 'در حال ثبت…' : 'ثبت درخواست تمدید'}</Button>
-      </CardContent>
-    </Card>
+    </FormCard>
   );
 }

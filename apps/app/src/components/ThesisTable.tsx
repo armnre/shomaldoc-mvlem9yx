@@ -53,7 +53,13 @@ export default function ThesisTable({ scope, inboxOnly }: { scope: Scope; inboxO
   const pages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
   return (
     <div className="space-y-3">
-      <div className="flex flex-col gap-2 rounded-2xl border bg-card p-2 shadow-sm sm:flex-row">
+      {inboxOnly && data && data.total > 0 && (
+        <div className="flex items-center gap-2 rounded-xl border border-sidebar-primary/40 bg-accent/50 px-4 py-2.5 text-sm">
+          <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-sidebar-primary px-1.5 text-xs font-bold text-primary">{fa(data.total)}</span>
+          پرونده منتظر اقدام شماست
+        </div>
+      )}
+      <div className="flex flex-col gap-2 rounded-2xl border bg-card p-2 shadow-xs sm:flex-row">
         <div className="relative flex-1">
           <Search className="absolute start-3 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input className="ps-9" placeholder="جستجو: نام، شماره دانشجویی، کد ملی، عنوان، کد پرونده، استاد" value={search} onChange={(e) => setSearch(e.target.value)} />
@@ -85,10 +91,10 @@ export default function ThesisTable({ scope, inboxOnly }: { scope: Scope; inboxO
           </button>
         ))}
       </div>
-      <div className="hidden overflow-hidden rounded-2xl border bg-card shadow md:block">
+      <div className="hidden overflow-hidden rounded-2xl border bg-card shadow-xs md:block">
         <Table>
           <TableHeader>
-            <TableRow>
+            <TableRow className="bg-muted/40 hover:bg-muted/40">
               <TableHead className="text-start">کد</TableHead>
               <TableHead className="text-start">عنوان</TableHead>
               <TableHead className="text-start">دانشجو</TableHead>

@@ -43,10 +43,13 @@ export default function ReviewerInbox({ hideWhenEmpty }: { hideWhenEmpty?: boole
   );
   return (
     <section className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-bold sm:text-xl">کارتابل داوری</h2>
-          <p className="text-sm text-muted-foreground">پایان‌نامه‌های ارجاع‌شده به شما برای داوری</p>
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b pb-5">
+        <div className="flex items-start gap-3">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm"><Gavel className="h-5 w-5" /></span>
+          <div>
+            <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">کارتابل داوری</h2>
+            <p className="text-sm text-muted-foreground">پایان‌نامه‌های ارجاع‌شده به شما برای داوری</p>
+          </div>
         </div>
         <div className="flex gap-2 text-xs">
           <span className="flex items-center gap-1 rounded-full bg-accent px-3 py-1 font-semibold text-accent-foreground"><Clock className="h-3.5 w-3.5" />{fa(todo.length)} منتظر نظر</span>

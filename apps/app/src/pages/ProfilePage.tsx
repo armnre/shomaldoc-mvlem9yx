@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { Monitor } from 'lucide-react';
+import { Monitor, UserRound } from 'lucide-react';
+import PageHeader from '../components/PageHeader';
 import { mySessions, type MySessionsOutputType } from 'zitejs/api';
 import { Button } from '@project/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@project/components/ui/card';
@@ -23,10 +24,12 @@ export default function ProfilePage() {
   useEffect(() => load(), [load]);
 
   return (
-    <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-2">
+    <div className="mx-auto max-w-5xl space-y-6">
+    <PageHeader icon={UserRound} title="حساب کاربری" subtitle="مشخصات، رمز عبور، اعلان‌ها و نشست‌های فعال شما." />
+    <div className="grid gap-6 lg:grid-cols-2">
       <Card>
-        <CardHeader><CardTitle>حساب کاربری</CardTitle></CardHeader>
-        <CardContent className="space-y-4 text-sm">
+        <CardHeader className="border-b"><CardTitle className="flex items-center gap-3 text-base"><span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{(me.fullName || me.username).slice(0, 1)}</span>{me.fullName || me.username}</CardTitle></CardHeader>
+        <CardContent className="space-y-4 pt-5 text-sm">
           <div className="grid grid-cols-2 gap-4">
             <div><div className="text-muted-foreground">نام</div><div className="font-medium">{me.fullName || '—'}</div></div>
             <div><div className="text-muted-foreground">نام کاربری</div><div dir="ltr" className="text-right font-medium">{me.username}</div></div>
@@ -38,16 +41,16 @@ export default function ProfilePage() {
         </CardContent>
       </Card>
       <Card>
-        <CardHeader><CardTitle>تغییر رمز عبور</CardTitle></CardHeader>
-        <CardContent><PasswordForm onDone={() => load()} /></CardContent>
+        <CardHeader className="border-b"><CardTitle className="text-base">تغییر رمز عبور</CardTitle></CardHeader>
+        <CardContent className="pt-5"><PasswordForm onDone={() => load()} /></CardContent>
       </Card>
       <NotifyPrefsCard />
       <Card className="lg:col-span-2">
-        <CardHeader><CardTitle>نشست‌های فعال</CardTitle></CardHeader>
-        <CardContent className="space-y-2">
+        <CardHeader className="border-b"><CardTitle className="text-base">نشست‌های فعال</CardTitle></CardHeader>
+        <CardContent className="space-y-2 pt-5">
           {!sessions && <Skeleton className="h-16" />}
           {sessions?.map((s) => (
-            <div key={s.id} className="flex items-center justify-between gap-3 rounded-lg border p-3">
+            <div key={s.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-muted/20 p-3">
               <div className="flex items-center gap-3">
                 <Monitor className="h-5 w-5 text-muted-foreground" />
                 <div>
@@ -60,6 +63,7 @@ export default function ProfilePage() {
           ))}
         </CardContent>
       </Card>
+    </div>
     </div>
   );
 }

@@ -1,11 +1,12 @@
 import { Clock } from 'lucide-react';
+import { lazy } from 'react';
 import ReviewerInbox from '../components/ReviewerInbox';
 import { Card, CardContent } from '@project/components/ui/card';
 import { useSession } from '../lib/session';
 import { ROLE_LABELS } from '../lib/format';
-import StudentHome from './student/StudentHome';
+const StudentHome = lazy(() => import('./student/StudentHome'));
 import ThesisTable from '../components/ThesisTable';
-import StatsPanel from '../components/StatsPanel';
+const StatsPanel = lazy(() => import('../components/StatsPanel'));
 import AdminQuickLinks from '../components/AdminQuickLinks';
 import { Section } from '../components/PageHeader';
 

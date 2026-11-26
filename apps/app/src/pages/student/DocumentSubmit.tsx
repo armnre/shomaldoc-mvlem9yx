@@ -1,15 +1,17 @@
 import { useSession } from '../../lib/session';
+import { BookOpen, FileCheck2, FileText, Lightbulb, Send } from 'lucide-react';
+import FormCard from '../../components/FormCard';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { proposalForm, submitDocument, type SubmitDocumentInputType } from 'zitejs/api';
 import DynamicForm, { fieldErrors, type FormField } from '../../components/DynamicForm';
 import { Button } from '@project/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@project/components/ui/card';
 import { Label } from '@project/components/ui/label';
 import { Textarea } from '@project/components/ui/textarea';
 import FileUploader, { type UploadedFile } from '../../components/FileUploader';
 import { errMsg, fa } from '../../lib/format';
 
+const ICONS = { topic: Lightbulb, literature: BookOpen, final: FileCheck2, proposal: FileText };
 const META = {
   topic: { title: 'ارسال مجدد موضوع اصلاح‌شده', label: 'شرح اصلاحات انجام‌شده', hint: '' },
   literature: { title: 'ثبت پیشینه تحقیق', label: 'متن پیشینه تحقیق', hint: 'مرور مطالعات مرتبط، منابع کلیدی و شکاف پژوهشی را بنویسید.' },
@@ -43,13 +45,8 @@ export default function DocumentSubmit({ kind, lastComment, onDone }: { kind: Su
     }
   };
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">{m.title}</CardTitle>
-        {m.hint && <p className="text-sm text-muted-foreground">{m.hint}</p>}
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {lastComment && <div className="rounded-md border border-amber-300 bg-accent p-3 text-sm text-accent-foreground">نظر بررسی‌کننده: {lastComment}</div>}
+    <FormCard icon={ICONS[kind]} title={m.title} description={m.hint || undefined} comment={lastComment}
+      footer={<Button className="sm:min-w-36" disabled={!valid || busy} onClick={submit}><Send className="ml-1 h-4 w-4" />{busy ? 'در حال ارسال…' : 'ارسال'}</Button>}>
         {dynamic && <div onBlur={() => setTouched(true)}><DynamicForm fields={fields} value={answers} onChange={setAnswers} showErrors={touched} /></div>}
         <div className="space-y-1.5">
           <Label htmlFor="dc">{dynamic ? 'توضیحات تکمیلی (اختیاری)' : m.label}</Label>
@@ -57,8 +54,6 @@ export default function DocumentSubmit({ kind, lastComment, onDone }: { kind: Su
           {!dynamic && <p className="text-xs text-muted-foreground">{fa(content.trim().length)} نویسه (حداقل ۲۰)</p>}
         </div>
         <FileUploader files={files} onChange={setFiles} docsOnly={kind === 'proposal' || kind === 'final'} required={kind === 'proposal' || kind === 'final'} />
-        <Button disabled={!valid || busy} onClick={submit}>{busy ? 'در حال ارسال…' : 'ارسال'}</Button>
-      </CardContent>
-    </Card>
+    </FormCard>
   );
 }

@@ -1,9 +1,10 @@
 import { useForm, type Resolver } from 'react-hook-form';
+import { Lightbulb } from 'lucide-react';
+import FormCard from '../../components/FormCard';
 import { z } from 'zod';
 import { toast } from 'sonner';
 import { saveThesisDraft, type ThesisDetailOutputType } from 'zitejs/api';
 import { Button } from '@project/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@project/components/ui/card';
 import { Input } from '@project/components/ui/input';
 import { Label } from '@project/components/ui/label';
 import { errMsg } from '../../lib/format';
@@ -39,13 +40,9 @@ export default function TopicForm({ thesis, onSaved }: { thesis: ThesisDetailOut
     }
   };
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">مرحلهٔ ۱: موضوع پایان‌نامه</CardTitle>
-        <CardDescription>در این مرحله فقط موضوع لازم است. پیشینهٔ تحقیق و پروپوزال پس از تأیید موضوع فعال می‌شوند.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+    <form onSubmit={handleSubmit(onSubmit)} noValidate>
+    <FormCard icon={Lightbulb} step="گام ۱" title="موضوع پایان‌نامه" description="در این مرحله فقط موضوع لازم است. پیشینهٔ تحقیق و پروپوزال پس از تأیید موضوع فعال می‌شوند."
+      footer={<Button type="submit" className="sm:min-w-36" disabled={!isValid || isSubmitting || (!!thesis && !isDirty)}>{isSubmitting ? 'در حال ذخیره…' : 'ذخیرهٔ موضوع'}</Button>}>
           <div className="space-y-1.5">
             <Label htmlFor="tf">موضوع پایان‌نامه (فارسی)</Label>
             <Input id="tf" aria-invalid={!!errors.titleFa} aria-describedby="tf-err" {...register('titleFa')} />
@@ -56,9 +53,7 @@ export default function TopicForm({ thesis, onSaved }: { thesis: ThesisDetailOut
             <Input id="te" dir="ltr" {...register('titleEn')} />
             {errors.titleEn && <p className="text-xs text-destructive">{errors.titleEn.message}</p>}
           </div>
-          <Button type="submit" disabled={!isValid || isSubmitting || (!!thesis && !isDirty)}>{isSubmitting ? 'در حال ذخیره…' : 'ذخیرهٔ موضوع'}</Button>
-        </form>
-      </CardContent>
-    </Card>
+    </FormCard>
+    </form>
   );
 }
