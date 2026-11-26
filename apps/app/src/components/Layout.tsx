@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   BarChart3, Building2, CalendarRange, ClipboardList, FileText, FolderOpen, Inbox, LayoutDashboard, LogOut,
-  Menu, Moon, ScrollText, Settings, SlidersHorizontal, Sun, UserRound, Users, Wallet, type LucideIcon,
+  Menu, MoreHorizontal, Moon, ScrollText, Settings, SlidersHorizontal, Sun, UserRound, Users, Wallet, type LucideIcon,
 } from 'lucide-react';
 import { Button } from '@project/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@project/components/ui/sheet';
@@ -73,6 +73,23 @@ function SidebarBody({ items, onPick }: { items: Item[]; onPick?: () => void }) 
   );
 }
 
+function BottomNav({ items, onMore }: { items: Item[]; onMore: () => void }) {
+  const main = items.slice(0, items.length > 4 ? 3 : 4);
+  const cell = 'flex flex-1 flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[11px] font-medium transition-colors';
+  return (
+    <nav aria-label="ناوبری پایین" className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 px-2 pt-1.5 shadow-[0_-4px_20px_-8px_rgb(0_0_0/0.15)] backdrop-blur-md lg:hidden" style={{ paddingBottom: 'max(0.4rem, env(safe-area-inset-bottom))' }}>
+      <div className="mx-auto flex max-w-md items-stretch gap-1">
+        {main.map(({ to, label, icon: Icon }) => (
+          <NavLink key={to} to={to} end className={({ isActive }) => cn(cell, isActive ? 'bg-primary/10 text-primary' : 'text-muted-foreground')}>
+            <Icon className="h-5 w-5" /><span className="max-w-full truncate px-1">{label}</span>
+          </NavLink>
+        ))}
+        {items.length > 4 && <button type="button" onClick={onMore} className={cn(cell, 'text-muted-foreground')}><MoreHorizontal className="h-5 w-5" />بیشتر</button>}
+      </div>
+    </nav>
+  );
+}
+
 export default function Layout({ children }: { children: React.ReactNode }) {
   const { me, role, signOut } = useSession();
   const [open, setOpen] = useState(false);
@@ -106,7 +123,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             </div>
           </div>
         </header>
-        <main className="mx-auto max-w-7xl px-3 py-5 sm:px-4 md:px-8 md:py-8">{children}</main>
+        <main className="mx-auto max-w-7xl px-3 pb-28 pt-4 sm:px-4 md:px-8 md:py-8 lg:pb-8">{children}</main>
+        <BottomNav items={items} onMore={() => setOpen(true)} />
       </div>
     </div>
   );

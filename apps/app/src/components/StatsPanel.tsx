@@ -31,9 +31,9 @@ export default function StatsPanel({ scope }: { scope: 'group_manager' | 'gradua
   const chart = d.byStatus.map((r) => ({ name: STATUS[r.status]?.label ?? r.status, count: r.count }));
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+      <div className="-mx-3 flex snap-x gap-3 overflow-x-auto px-3 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 xl:grid-cols-6">
         {groups(d.byStatus).map((g, i) => (
-          <Card key={g.label} className={`relative overflow-hidden border-t-4 ${ACC[i]} first:bg-primary first:text-primary-foreground`}>
+          <Card key={g.label} className={`relative min-w-[9.5rem] shrink-0 snap-start overflow-hidden border-t-4 ${ACC[i]} first:bg-primary first:text-primary-foreground`}>
             <CardContent className="p-4 sm:p-5">
               <div className="text-xs leading-5 opacity-75 sm:text-sm">{g.label}</div>
               <div className="mt-1 text-2xl font-extrabold sm:text-3xl">{fa(g.value)}</div>
@@ -48,7 +48,7 @@ export default function StatsPanel({ scope }: { scope: 'group_manager' | 'gradua
             <ResponsiveContainer>
               <BarChart data={chart} layout="vertical" margin={{ left: 16, right: 16 }}>
                 <XAxis type="number" allowDecimals={false} tickFormatter={(v) => fa(v)} />
-                <YAxis type="category" dataKey="name" width={150} orientation="right" tick={{ fontSize: 12 }} />
+                <YAxis type="category" dataKey="name" width={typeof window !== 'undefined' && window.innerWidth < 640 ? 110 : 160} orientation="right" tick={{ fontSize: 12 }} />
                 <Tooltip formatter={(v: number) => fa(v)} />
                 <Bar dataKey="count" name="تعداد" fill="hsl(var(--chart-1))" radius={[4, 4, 4, 4]} />
               </BarChart>

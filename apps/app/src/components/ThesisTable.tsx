@@ -53,10 +53,10 @@ export default function ThesisTable({ scope, inboxOnly }: { scope: Scope; inboxO
   const pages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
   return (
     <div className="space-y-3">
-      <div className="flex flex-col gap-2 sm:flex-row">
+      <div className="flex flex-col gap-2 rounded-2xl border bg-card p-2 shadow-sm sm:flex-row">
         <div className="relative flex-1">
-          <Search className="absolute right-3 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input className="pr-9" placeholder="جستجو: نام، شماره دانشجویی، کد ملی، عنوان، کد پرونده، استاد" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <Search className="absolute start-3 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Input className="ps-9" placeholder="جستجو: نام، شماره دانشجویی، کد ملی، عنوان، کد پرونده، استاد" value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
         {!inboxOnly && (
           <Select value={status} onValueChange={setStatus}>
@@ -67,14 +67,14 @@ export default function ThesisTable({ scope, inboxOnly }: { scope: Scope; inboxO
             </SelectContent>
           </Select>
         )}
-        <Button variant="outline" onClick={() => exportCsv().catch((e) => toast.error(errMsg(e)))} disabled={!data?.total}>
-          <Download className="ml-2 h-4 w-4" /> خروجی CSV
+        <Button variant="outline" className="shrink-0 gap-2" onClick={() => exportCsv().catch((e) => toast.error(errMsg(e)))} disabled={!data?.total}>
+          <Download className="h-4 w-4" /> خروجی CSV
         </Button>
       </div>
       <div className="space-y-2 md:hidden">
         {!data && [0, 1, 2].map((i) => <Skeleton key={i} className="h-24 rounded-xl" />)}
         {data?.rows.map((r) => (
-          <button key={r.id} type="button" onClick={() => nav(`/thesis/${r.id}`)} className="flex w-full items-center gap-3 rounded-xl border bg-card p-4 text-right shadow-sm transition-colors active:bg-muted">
+          <button key={r.id} type="button" onClick={() => nav(`/thesis/${r.id}`)} className="flex w-full items-center gap-3 rounded-xl border bg-card p-4 text-start shadow-sm transition-colors active:bg-muted">
             <div className="min-w-0 flex-1 space-y-1.5">
               <div className="flex items-center justify-between gap-2"><span className="font-mono text-[11px] text-muted-foreground">{r.code}</span><DateChip iso={r.updatedAt} tone={staleTone(r.updatedAt)} className="py-0 text-[10px]" /></div>
               <div className="line-clamp-2 text-sm font-semibold">{r.titleFa || 'عنوان ثبت نشده'}</div>
@@ -89,12 +89,12 @@ export default function ThesisTable({ scope, inboxOnly }: { scope: Scope; inboxO
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="text-right">کد</TableHead>
-              <TableHead className="text-right">عنوان</TableHead>
-              <TableHead className="text-right">دانشجو</TableHead>
-              <TableHead className="hidden text-right lg:table-cell">استاد راهنما</TableHead>
-              <TableHead className="text-right">وضعیت و مرحله</TableHead>
-              <TableHead className="hidden text-right md:table-cell">آخرین تغییر</TableHead>
+              <TableHead className="text-start">کد</TableHead>
+              <TableHead className="text-start">عنوان</TableHead>
+              <TableHead className="text-start">دانشجو</TableHead>
+              <TableHead className="hidden text-start lg:table-cell">استاد راهنما</TableHead>
+              <TableHead className="text-start">وضعیت و مرحله</TableHead>
+              <TableHead className="hidden text-start md:table-cell">آخرین تغییر</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -124,7 +124,7 @@ export default function ThesisTable({ scope, inboxOnly }: { scope: Scope; inboxO
         </div>
       )}
       {data && data.total > data.pageSize && (
-        <div className="flex items-center justify-between text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <span className="text-muted-foreground">{fa(data.total)} پرونده</span>
           <div className="flex items-center gap-2">
             <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage(page - 1)}>قبلی</Button>

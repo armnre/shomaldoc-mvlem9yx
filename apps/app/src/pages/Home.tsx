@@ -31,7 +31,7 @@ export default function Home() {
   if (role === 'reviewer') return <ReviewerInbox />;
   return (
     <div className="space-y-6 sm:space-y-8">
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-l from-primary to-primary/85 p-5 text-primary-foreground shadow-sm sm:p-7">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-l from-primary to-primary/85 p-4 text-primary-foreground shadow-sm sm:p-7">
         <div className="absolute -left-10 -top-10 h-40 w-40 rounded-full bg-sidebar-primary/20 blur-2xl" />
         <div className="relative flex flex-wrap items-end justify-between gap-3">
           <div className="space-y-1">
@@ -39,7 +39,7 @@ export default function Home() {
             <h1 className="text-xl font-extrabold sm:text-2xl">سلام{me.fullName ? `، ${me.fullName}` : ''}</h1>
             <p className="text-sm opacity-90">{ROLE_LABELS[role]}{me.departmentName ? ` — گروه ${me.departmentName}` : ''}</p>
           </div>
-          <span className="rounded-full bg-white/15 px-3 py-1 text-xs">کارتابل شما موارد منتظر اقدام را نشان می‌دهد</span>
+          <span className="hidden rounded-full bg-white/15 px-3 py-1 text-xs sm:inline">کارتابل شما موارد منتظر اقدام را نشان می‌دهد</span>
         </div>
       </div>
       {['group_manager', 'graduate_office', 'admin'].includes(role) && <StatsPanel scope={role as 'admin'} />}
