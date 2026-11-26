@@ -6,6 +6,7 @@
     "start": "tsx --tsconfig tsconfig.json src/index.ts",
     "dev": "tsx watch --tsconfig tsconfig.json src/index.ts",
     "migrate": "tsx --tsconfig tsconfig.json scripts/migrate.ts",
+    "create-admin": "tsx --tsconfig tsconfig.json scripts/create-admin.ts",
     "build:web": "cd ../apps/app && ../../node_modules/.bin/vite build --config ../../server/web/vite.config.ts",
     "schema": "python3 scripts/gen-schema.py",
     "typecheck": "tsc -p tsconfig.json",
