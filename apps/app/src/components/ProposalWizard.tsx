@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { Check, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, FileText, Plus } from 'lucide-react';
 import { listProfessors, proposalForm, saveProposalDraft, submitDocument, type ThesisDetailOutputType } from 'zitejs/api';
 import { Button } from '@project/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@project/components/ui/card';
 import { Label } from '@project/components/ui/label';
 import { Textarea } from '@project/components/ui/textarea';
 import { cn } from '@project/components/lib/utils';
@@ -104,27 +103,34 @@ export default function ProposalWizard({ d, onDone }: { d: D; onDone: () => void
   const lastComment = t.status === 'PROPOSAL_REVISION' ? d.versions.find((v) => v.kind === 'proposal' && v.isActive)?.reviewComment : '';
 
   return (
-    <Card>
-      <CardHeader className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <CardTitle className="text-base">فرم پروپوزال — مرحلهٔ {fa(step + 1)} از {fa(steps.length)}: {steps[step].title}</CardTitle>
-          {savedAt && <span className="text-xs text-muted-foreground">پیش‌نویس ذخیره شد</span>}
+    <div className="animate-in-up overflow-hidden rounded-2xl border bg-card shadow-sm">
+      <div className="space-y-4 border-b bg-muted/30 px-4 py-4 sm:px-6">
+        <div className="flex items-start gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><FileText className="h-5 w-5" /></span>
+          <div className="min-w-0 flex-1">
+            <div className="text-[11px] font-semibold text-primary">فرم پروپوزال · مرحلهٔ {fa(step + 1)} از {fa(steps.length)}</div>
+            <h3 className="font-bold leading-7">{steps[step].title}</h3>
+          </div>
+          {savedAt && <span className="hidden items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] text-emerald-700 sm:inline-flex dark:bg-emerald-950/40"><Check className="h-3 w-3" />ذخیره شد</span>}
         </div>
-        <ol className="flex flex-wrap gap-1.5">
+        <div className="flex gap-1" aria-hidden>
+          {steps.map((s, i) => <span key={s.key} className={cn('h-1.5 flex-1 rounded-full transition-colors', i < step ? 'bg-primary' : i === step ? 'bg-sidebar-primary' : 'bg-border')} />)}
+        </div>
+        <ol className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5">
           {steps.map((s, i) => (
-            <li key={s.key}>
+            <li key={s.key} className="shrink-0">
               <button type="button" onClick={() => (i <= step ? go(i) : undefined)} disabled={i > step}
-                className={cn('flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs', i === step ? 'border-primary bg-primary text-primary-foreground' : i < step && stepDone(s.key) ? 'border-primary/40 bg-accent' : 'text-muted-foreground')}>
+                className={cn('flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] transition-colors', i === step ? 'bg-primary font-semibold text-primary-foreground' : i < step && stepDone(s.key) ? 'bg-primary/10 text-primary hover:bg-primary/15' : 'text-muted-foreground')}>
                 {i < step && stepDone(s.key) ? <Check className="h-3 w-3" /> : fa(i + 1)} {s.title}
               </button>
             </li>
           ))}
         </ol>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {lastComment && <div className="rounded-md border border-amber-300 bg-accent p-3 text-sm">علت برگشت: {lastComment}</div>}
+      </div>
+      <div className="space-y-5 p-4 sm:p-6">
+        {lastComment && <div className="rounded-xl border border-amber-300/70 bg-amber-50 p-3 text-sm leading-7 dark:bg-amber-950/30"><div className="text-xs font-bold">علت برگشت</div>{lastComment}</div>}
         {cur === 'student' && (
-          <dl className="grid gap-3 text-sm sm:grid-cols-2">
+          <dl className="grid gap-3 text-sm sm:grid-cols-2 [&>div]:rounded-xl [&>div]:border [&>div]:bg-muted/30 [&>div]:p-3">
             <div><dt className="text-muted-foreground">نام دانشجو</dt><dd className="font-semibold">{t.studentName || me.fullName}</dd></div>
             <div><dt className="text-muted-foreground">شماره دانشجویی</dt><dd className="font-semibold">{t.studentNumber || '—'}</dd></div>
             <div><dt className="text-muted-foreground">گروه آموزشی</dt><dd className="font-semibold">{t.departmentName || '—'}</dd></div>
@@ -186,13 +192,13 @@ export default function ProposalWizard({ d, onDone }: { d: D; onDone: () => void
           </div>
         )}
         {touched && errorsFor(cur).length > 0 && cur !== 'research' && <ul className="text-xs text-destructive">{errorsFor(cur).map((e) => <li key={e}>{e}</li>)}</ul>}
-        <div className="flex flex-wrap justify-between gap-2 border-t pt-4">
+      </div>
+        <div className="flex flex-wrap justify-between gap-2 border-t bg-muted/20 px-4 py-3 sm:px-6">
           <Button type="button" variant="outline" disabled={step === 0} onClick={() => go(step - 1)}><ChevronRight className="ml-1 h-4 w-4" />مرحلهٔ قبل</Button>
           {cur === 'review'
             ? <Button disabled={busy || allErrors.length > 0} onClick={submit}>{busy ? 'در حال ارسال…' : 'ارسال برای بررسی'}</Button>
             : <Button type="button" onClick={() => go(step + 1)}>ذخیره و مرحلهٔ بعد<ChevronLeft className="mr-1 h-4 w-4" /></Button>}
         </div>
-      </CardContent>
-    </Card>
+    </div>
   );
 }

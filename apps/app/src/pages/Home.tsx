@@ -43,8 +43,8 @@ export default function Home() {
         </div>
         <span className="inline-flex w-fit items-center gap-2 rounded-full border bg-card px-3 py-1.5 text-xs text-muted-foreground"><span className="h-2 w-2 rounded-full bg-emerald-500" />سامانه فعال است</span>
       </div>
-      {['group_manager', 'graduate_office', 'admin'].includes(role) && <Section title="نمای کلی" hint="وضعیت پرونده‌ها به تفکیک مرحله"><StatsPanel scope={role as 'admin'} /></Section>}
       {role === 'admin' && <Section title="دسترسی سریع"><AdminQuickLinks /></Section>}
+      {['group_manager', 'graduate_office', 'admin'].includes(role) && <Section title="نمای کلی" hint="وضعیت پرونده‌ها به تفکیک مرحله"><StatsPanel scope={role as 'admin'} /></Section>}
       <Section title={role === 'admin' ? 'همهٔ پرونده‌ها' : 'کارتابل'} hint={INBOX_TITLE[role]}>
         <ThesisTable scope={role as 'professor'} inboxOnly={role !== 'admin'} />
       </Section>

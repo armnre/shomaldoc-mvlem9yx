@@ -3,7 +3,7 @@
 // Run: DATABASE_URL=... CHROMIUM_PATH=... npx tsx --tsconfig tsconfig.json e2e/screens.ts
 import { mkdir, writeFile } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
-import { boot, draft, ok, seed, uploadFile } from '../test/helpers';
+import { boot, draft, ok, seed, sql, uploadFile } from '../test/helpers';
 
 const OUT = process.env.SHOTS_DIR ?? '/tmp/shots';
 const VIEWPORTS = [
@@ -23,9 +23,30 @@ const ROUTES: Record<string, string[]> = {
 
 await boot();
 const w = await seed([
-  { u: 'student1', roles: ['student'] }, { u: 'prof1', roles: ['professor'], cap: 4 }, { u: 'gmanager', roles: ['group_manager'] },
+  { u: 'student1', roles: ['student'] }, { u: 'prof1', roles: ['professor'], cap: 10 }, { u: 'gmanager', roles: ['group_manager'] },
   { u: 'gradoffice', roles: ['graduate_office'] }, { u: 'reviewer1', roles: ['reviewer'] }, { u: 'finance1', roles: ['finance'] },
+  { u: 'student2', roles: ['student'] }, { u: 'student3', roles: ['student'] }, { u: 'student4', roles: ['student'] }, { u: 'student5', roles: ['student'] },
 ]);
+// Realistic sample data for screenshots / user guides
+const NAMES: Record<string, string> = {
+  student1: 'سارا محمدی', student2: 'علی رضایی', student3: 'مریم حسینی', student4: 'حسین کریمی', student5: 'زهرا احمدی',
+  prof1: 'دکتر محمدرضا نوری', gmanager: 'دکتر فاطمه صالحی', gradoffice: 'رضا اکبری', reviewer1: 'دکتر امیر قاسمی', finance1: 'نرگس جعفری',
+};
+for (const [u, n] of Object.entries(NAMES)) await sql(`UPDATE "Profiles" SET "fullName"=$1 WHERE id=$2`, [n, w.ids[u]]);
+await sql(`UPDATE "Departments" SET name='مهندسی کامپیوتر' WHERE id=$1`, [w.dep]).catch(() => undefined);
+const TITLES = [
+  ['تشخیص ناهنجاری در ترافیک شبکه با یادگیری عمیق', 'Network anomaly detection with deep learning'],
+  ['بهینه‌سازی مصرف انرژی در اینترنت اشیا با الگوریتم‌های فراابتکاری', 'Energy optimization in IoT using metaheuristics'],
+  ['سامانهٔ توصیه‌گر آموزشی مبتنی بر گراف دانش', 'Knowledge-graph based educational recommender'],
+  ['پردازش زبان طبیعی فارسی برای خلاصه‌سازی خودکار متون حقوقی', 'Persian NLP for legal text summarization'],
+];
+for (const [i, u] of ['student2', 'student3', 'student4', 'student5'].entries()) {
+  const tk = w.tokens[u];
+  const r = await ok<{ thesisId: string }>('saveThesisDraft', { token: tk, titleFa: TITLES[i][0], titleEn: TITLES[i][1], keywords: 'پژوهش', problemStatement: 'شرح مسئلهٔ پژوهش به‌اندازهٔ کافی طولانی برای اعتبارسنجی فرم.', objectives: 'اهداف پژوهش به‌اندازهٔ کافی طولانی.' });
+  const f = (await uploadFile(tk)).body;
+  await ok('requestSupervisor', { token: tk, professorId: w.ids.prof1, files: [f] });
+  if (i < 2) await ok('thesisAction', { token: w.tokens.prof1, thesisId: r.thesisId, action: 'supervisor_accept' }).catch(() => undefined);
+}
 const file = (await uploadFile(w.tokens.student1)).body;
 const thesisId = await draft(w.tokens.student1);
 await ok('requestSupervisor', { token: w.tokens.student1, professorId: w.ids.prof1, files: [file] });
