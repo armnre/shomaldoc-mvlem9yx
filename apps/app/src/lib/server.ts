@@ -188,7 +188,7 @@ export const CLOSED = ['GRADUATED', 'CANCELLED', 'REJECTED'];
 export type ChannelName = 'inApp' | 'email' | 'sms';
 type Msg = { profile: Profile; title: string; body: string; thesisId?: string };
 type SendResult = { status: 'sent' | 'logged' | 'failed' | 'skipped'; recipient?: string; error?: string };
-export interface NotifyChannel { name: ChannelName; send(m: Msg): Promise<SendResult> }
+export interface NotifyChannel { name: ChannelName; /** Real gateway name (e.g. farasms); absent = log-only test provider. */ provider?: string; send(m: Msg): Promise<SendResult> }
 
 const inAppChannel: NotifyChannel = {
   name: 'inApp',
@@ -250,7 +250,7 @@ export async function notifyT(profileIds: string[], key: string, vars: Record<st
   for (const prof of profiles) {
     const wanted: ChannelName[] = ['inApp'];
     if (tpl.channels.includes('email') && prof.notifyEmail !== false) wanted.push('email');
-    if (tpl.channels.includes('sms') && prof.notifySms) wanted.push('sms');
+    if (tpl.channels.includes('sms') && prof.phone && prof.notifySms !== false) wanted.push('sms'); // on by default once a mobile number is set
     for (const ch of wanted) {
       let r: SendResult;
       try { r = await CHANNELS[ch].send({ profile: prof, title, body, thesisId }); } catch (e) { r = { status: 'failed', error: String(e) }; }

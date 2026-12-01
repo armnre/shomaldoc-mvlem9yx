@@ -14,7 +14,7 @@ export default createEndpoint({
     let p = await requireAuth(input.token);
     if (input.save) {
       const email = input.save.email.trim().toLowerCase();
-      const phone = input.save.phone.replace(/[\s-]/g, '');
+      const phone = input.save.phone.replace(/[۰-۹]/g, (c) => String(c.charCodeAt(0) - 0x06f0)).replace(/[\s-]/g, '').replace(/^\+98|^0098/, '0');
       if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) bad('ایمیل نامعتبر است.');
       if (phone && !/^09\d{9}$/.test(phone)) bad('شماره موبایل باید ۱۱ رقم و با ۰۹ شروع شود.');
       if (input.save.notifyEmail && !email) bad('برای دریافت ایمیل، نشانی ایمیل را وارد کنید.');
@@ -22,6 +22,6 @@ export default createEndpoint({
       p = await zite.profiles.update({ id: p.id, record: { email: email || null, phone: phone || null, notifyEmail: input.save.notifyEmail, notifySms: input.save.notifySms } });
       await audit({ action: 'به‌روزرسانی ترجیحات اعلان', actor: p.id, role: 'self', comment: `ایمیل:${input.save.notifyEmail ? 'بله' : 'خیر'} پیامک:${input.save.notifySms ? 'بله' : 'خیر'}` });
     }
-    return { email: p.email ?? '', phone: p.phone ?? '', notifyEmail: p.notifyEmail !== false, notifySms: !!p.notifySms };
+    return { email: p.email ?? '', phone: p.phone ?? '', notifyEmail: p.notifyEmail !== false, notifySms: !!p.phone && p.notifySms !== false };
   },
 });

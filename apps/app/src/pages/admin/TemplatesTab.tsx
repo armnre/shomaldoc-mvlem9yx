@@ -13,11 +13,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@project/components/ui/table';
 import { useSession } from '../../lib/session';
 import { errMsg, fa, jalali } from '../../lib/format';
+import SmsPanelCard from './SmsPanelCard';
 
 type D = NotificationAdminOutputType;
 type Ch = 'inApp' | 'email' | 'sms';
 const CH: Record<string, string> = { inApp: 'درون‌سامانه', email: 'ایمیل', sms: 'پیامک' };
-const ST: Record<string, string> = { sent: 'ارسال شد', logged: 'ثبت در لاگ (سرویس آزمایشی)', failed: 'خطا', skipped: 'رد شد (اطلاعات تماس ناقص)' };
+const ST: Record<string, string> = { sent: 'ارسال شد', logged: 'ثبت در لاگ (پنل متصل نیست)', failed: 'خطا', skipped: 'رد شد (اطلاعات تماس ناقص)' };
 
 export default function TemplatesTab() {
   const { token } = useSession();
@@ -29,9 +30,7 @@ export default function TemplatesTab() {
   if (!d) return <Skeleton className="h-80" />;
   return (
     <div className="space-y-6">
-      <div className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground">
-        سرویس اعلان سه کانال قابل‌تعویض دارد: درون‌سامانه (فعال)، ایمیل و پیامک. فعلاً هیچ سرویس ایمیل یا پیامک واقعی وصل نیست؛ این پیام‌ها فقط در «لاگ ارسال» ثبت می‌شوند و به دست کاربر نمی‌رسند تا زمانی که سرویس واقعی وصل شود.
-      </div>
+      <SmsPanelCard d={d} onDone={setD} channel={channel} page={page} />
       <div className="grid gap-4 lg:grid-cols-2">
         {d.templates.map((t) => <TemplateCard key={t.key} t={t} onSaved={setD} channel={channel} page={page} />)}
       </div>

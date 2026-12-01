@@ -90,7 +90,7 @@ location / {
 
 ## ایمیل و پیامک
 - **ایمیل:** `SMTP_HOST/PORT/USER/PASS/FROM` را تنظیم کنید؛ ارسال با nodemailer انجام و وضعیت واقعی (`sent` / `failed` + متن خطا) در «لاگ اعلان‌ها» ثبت می‌شود.
-- **پیامک:** `SMS_PROVIDER=kavenegar` و `KAVENEGAR_API_KEY` (و در صورت نیاز `KAVENEGAR_SENDER`). provider از طریق interface `SmsProvider` در `src/notify.ts` قابل تعویض است.
+- **پیامک (پنل دانشگاه — فراSMS):** `SMS_PROVIDER=farasms` و `FARASMS_USERNAME`، `FARASMS_PASSWORD`، `FARASMS_FROM` (شمارهٔ خط). پس از تنظیم، `sudo systemctl restart shomaldoc` و از «مدیریت ← قالب‌های اعلان» دکمهٔ «پیامک آزمایشی» را بزنید. راهنمای کامل: `docs/sms/farasms-integration.pdf`. (درگاه جایگزین: `SMS_PROVIDER=kavenegar` و `KAVENEGAR_API_KEY`.)
 - اگر تنظیمات هر کانال خالی باشد، فقط همان کانال در حالت «لاگی» (`logged`) می‌ماند. وضعیت هنگام بالا آمدن سرور در لاگ چاپ می‌شود: `journalctl -u shomaldoc | grep notify`.
 
 ## زمان‌بندی داخلی (بدون توکن)
