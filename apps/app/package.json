@@ -134,7 +134,7 @@
     "jsforce": "3.10.14",
     "magic-string": "^0.30.17",
     "openai": "6.29.0",
-    "postcss": "^8.5.3",
+    "postcss": "^8.5.34",
     "resend": "6.25.0",
     "slackify-markdown": "5.0.0",
     "stripe": "^18.5.0",
