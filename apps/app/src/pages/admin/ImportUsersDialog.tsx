@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { FileSpreadsheet, Upload } from 'lucide-react';
 import { adminImportUsers, type AdminImportUsersInputType, type AdminImportUsersOutputType } from 'zitejs/api';
@@ -7,57 +7,38 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { Checkbox } from '@project/components/ui/checkbox';
 import { useSession } from '../../lib/session';
 import { errMsg, fa } from '../../lib/format';
-import { clean, readXlsx } from '../../lib/xlsx';
+import { readXlsxSheets } from '../../lib/xlsx';
+import { bestSheet, parseSheet } from '../../lib/importRows';
+import { Input } from '@project/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@project/components/ui/select';
 
 type Kind = AdminImportUsersInputType['kind'];
-type Row = AdminImportUsersInputType['rows'][number];
-
-// Find a column whose header contains every given word (after normalising ي/ك).
-const col = (h: string[], ...words: string[]) => h.findIndex((x) => words.every((w) => x.includes(w)));
-
-function toRows(table: string[][]): { kind: Kind; rows: Row[] } {
-  const [head, ...body] = table;
-  const h = (head ?? []).map(clean);
-  const user = col(h, 'نام کاربری');
-  if (user < 0) throw new Error('ستون «نام کاربری» در ردیف اول فایل پیدا نشد.');
-  const g = (r: string[], i: number) => (i >= 0 ? clean(r[i] ?? '') : '');
-  const dep = col(h, 'گروه');
-  const isStudent = col(h, 'شماره دانشجویی') >= 0 || h.some((x) => x === 'نقش') && body.some((r) => g(r, col(h, 'نقش')).includes('دانشجو'));
-  if (isStudent) {
-    const first = h.findIndex((x) => x === 'نام'), last = col(h, 'نام خانوادگی'), full = col(h, 'نام و نام خانوادگی');
-    const sn = col(h, 'شماره دانشجویی'), nc = col(h, 'ملی'), prog = col(h, 'رشته'), deg = col(h, 'مقطع'), el = col(h, 'پایان');
-    return {
-      kind: 'student',
-      rows: body.map((r) => ({
-        username: g(r, user), fullName: full >= 0 ? g(r, full) : `${g(r, first)} ${g(r, last)}`.trim(), department: g(r, dep),
-        studentNumber: g(r, sn), nationalCode: g(r, nc), programName: g(r, prog), degree: g(r, deg),
-        eligible: el < 0 ? true : !/خیر|نه|false|0/i.test(g(r, el)), academicRank: '', capacity: 0,
-      })).filter((r) => r.username),
-    };
-  }
-  const full = col(h, 'نام و نام خانوادگی'), rank = col(h, 'مرتبه'), cap = col(h, 'ظرفیت');
-  return {
-    kind: 'professor',
-    rows: body.map((r) => ({
-      username: g(r, user), fullName: g(r, full), department: g(r, dep), academicRank: g(r, rank), capacity: Number(g(r, cap)) || 0,
-      studentNumber: '', nationalCode: '', programName: '', degree: '', eligible: false,
-    })).filter((r) => r.username),
-  };
-}
+type Sheets = { name: string; rows: string[][] }[];
 
 export default function ImportUsersDialog({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
   const { token } = useSession();
-  const [parsed, setParsed] = useState<{ kind: Kind; rows: Row[]; name: string } | null>(null);
+  const [file, setFile] = useState<{ name: string; sheets: Sheets } | null>(null);
+  const [sheet, setSheet] = useState(0);
+  const [defaultCap, setDefaultCap] = useState(5);
+  const [includeInactive, setIncludeInactive] = useState(false);
   const [reset, setReset] = useState(false);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
   const [result, setResult] = useState<AdminImportUsersOutputType | null>(null);
 
-  const pick = async (file?: File) => {
-    if (!file) return;
-    try { setParsed({ ...toRows(await readXlsx(file)), name: file.name }); setResult(null); }
-    catch (e) { toast.error(errMsg(e)); }
+  const pick = async (f?: File) => {
+    if (!f) return;
+    try {
+      const sheets = await readXlsxSheets(f);
+      setSheet(bestSheet(sheets)); setFile({ name: f.name, sheets }); setResult(null);
+    } catch (e) { toast.error(errMsg(e)); }
   };
+  const info = useMemo(() => {
+    if (!file) return null;
+    try { return parseSheet(file.sheets[sheet].rows, { defaultCapacity: defaultCap }); } catch (e) { return errMsg(e); }
+  }, [file, sheet, defaultCap]);
+  const parsed = info && typeof info !== 'string'
+    ? { kind: info.kind as Kind, rows: info.rows.filter((r) => includeInactive || r.active) } : null;
   const run = async () => {
     if (!parsed) return;
     setBusy(true);
@@ -66,7 +47,7 @@ export default function ImportUsersDialog({ onClose, onDone }: { onClose: () => 
       const total: AdminImportUsersOutputType = { created: 0, updated: 0, skipped: 0, departmentsCreated: [], programsCreated: [], errors: [] };
       for (let i = 0; i < parsed.rows.length; i += 15) {
         setProgress(Math.round((i / parsed.rows.length) * 100));
-        const part = await adminImportUsers({ token, kind: parsed.kind, resetPasswords: reset, rows: parsed.rows.slice(i, i + 15) });
+        const part = await adminImportUsers({ token, kind: parsed.kind, resetPasswords: reset, rows: parsed.rows.slice(i, i + 15).map(({ username, fullName, department, studentNumber, nationalCode, programName, degree, eligible, academicRank, capacity, phone, active, hasCapacity }) => ({ username, fullName, department, studentNumber, nationalCode, programName, degree, eligible, academicRank, capacity, phone, active, hasCapacity })) });
         total.created += part.created; total.updated += part.updated; total.skipped += part.skipped;
         total.departmentsCreated.push(...part.departmentsCreated); total.programsCreated.push(...part.programsCreated);
         total.errors.push(...part.errors.map((e) => ({ ...e, row: e.row + i })));
@@ -82,16 +63,35 @@ export default function ImportUsersDialog({ onClose, onDone }: { onClose: () => 
       <DialogContent dir="rtl" className="max-h-[90vh] w-[calc(100vw-1.5rem)] overflow-y-auto sm:max-w-xl">
         <DialogHeader><DialogTitle>ورود گروهی از اکسل</DialogTitle></DialogHeader>
         <div className="space-y-4 text-sm">
-          <p className="text-muted-foreground">فایل ‎.xlsx دانشجویان (با ستون «شماره دانشجویی») یا استادان (با ستون «ظرفیت راهنمایی») را انتخاب کنید. نوع فایل خودکار تشخیص داده می‌شود. گروه‌های آموزشی و رشته‌هایی که در سامانه نیستند خودکار ساخته می‌شوند.</p>
+          <p className="text-muted-foreground">خروجی اکسل گلستان (دانشجویان یا استادان) را انتخاب کنید. نوع فایل و مناسب‌ترین برگه خودکار تشخیص داده می‌شود؛ تلفن همراه برای ارسال پیامک ذخیره می‌شود و گروه‌ها و رشته‌های جدید خودکار ساخته می‌شوند.</p>
           <label className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed p-6 text-center hover:bg-muted/50">
             <FileSpreadsheet className="h-8 w-8 text-primary" />
-            <span>{parsed ? parsed.name : 'انتخاب فایل اکسل'}</span>
+            <span>{file ? file.name : 'انتخاب فایل اکسل'}</span>
             <input type="file" accept=".xlsx" className="hidden" onChange={(e) => pick(e.target.files?.[0])} />
           </label>
-          {parsed && (
-            <div className="rounded-lg bg-muted p-3">
-              نوع: <b>{parsed.kind === 'student' ? 'دانشجویان' : 'استادان'}</b> · تعداد ردیف: <b>{fa(parsed.rows.length)}</b>
-              <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
+          {file && file.sheets.length > 1 && (
+            <div className="space-y-1">
+              <div className="text-xs text-muted-foreground">برگهٔ اکسل</div>
+              <Select value={String(sheet)} onValueChange={(v) => setSheet(Number(v))}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>{file.sheets.map((s, i) => <SelectItem key={i} value={String(i)}>{s.name} ({fa(Math.max(0, s.rows.length - 1))} ردیف)</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+          )}
+          {typeof info === 'string' && <div className="rounded-lg border border-destructive/40 p-3 text-xs">{info}</div>}
+          {info && typeof info !== 'string' && parsed && (
+            <div className="space-y-2 rounded-lg bg-muted p-3">
+              <div>نوع: <b>{parsed.kind === 'student' ? 'دانشجویان' : 'استادان'}</b> · قابل ورود: <b>{fa(parsed.rows.length)}</b>
+                {info.hasPhone && <> · با موبایل: <b>{fa(parsed.rows.filter((r) => r.phone).length)}</b></>}</div>
+              {info.inactive > 0 && (
+                <label className="flex items-start gap-2 text-xs"><Checkbox checked={includeInactive} onCheckedChange={(c) => setIncludeInactive(!!c)} className="mt-0.5" />
+                  {fa(info.inactive)} نفر {parsed.kind === 'student' ? 'تحصیلشان پایان یافته' : '«پایان کار» هستند'}؛ آن‌ها هم وارد شوند (غیرفعال).</label>
+              )}
+              {parsed.kind === 'professor' && !info.hasCapacity && (
+                <label className="flex items-center gap-2 text-xs">ظرفیت راهنمایی پیش‌فرض استادان جدید:
+                  <Input type="number" min={0} max={50} value={defaultCap} onChange={(e) => setDefaultCap(Math.max(0, Math.min(50, Number(e.target.value) || 0)))} className="h-8 w-20" /></label>
+              )}
+              <ul className="space-y-1 text-xs text-muted-foreground">
                 {parsed.rows.slice(0, 3).map((r, i) => <li key={i} className="truncate">{r.username} — {r.fullName} — {r.department || 'بدون گروه'}</li>)}
               </ul>
             </div>

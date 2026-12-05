@@ -36,22 +36,7 @@ const colIndex = (ref: string) => {
   return n - 1;
 };
 
-export async function readXlsx(file: File): Promise<string[][]> {
-  const files = await unzip(await file.arrayBuffer());
-  const dec = new TextDecoder();
-  const xml = (name: string) => { const b = files.get(name); return b ? new DOMParser().parseFromString(dec.decode(b), 'application/xml') : null; };
-  const shared: string[] = [];
-  const ss = xml('xl/sharedStrings.xml');
-  ss?.querySelectorAll('si').forEach((si) => shared.push(Array.from(si.getElementsByTagName('t')).map((t) => t.textContent ?? '').join('')));
-  // Resolve the first sheet in workbook order.
-  let sheetPath = 'xl/worksheets/sheet1.xml';
-  const wb = xml('xl/workbook.xml'), rels = xml('xl/_rels/workbook.xml.rels');
-  const first = wb?.getElementsByTagName('sheet')[0];
-  const rid = first?.getAttribute('r:id') ?? first?.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
-  const target = rid && Array.from(rels?.getElementsByTagName('Relationship') ?? []).find((r) => r.getAttribute('Id') === rid)?.getAttribute('Target');
-  if (target) sheetPath = 'xl/' + target.replace(/^\/?xl\//, '').replace(/^\//, '');
-  const sheet = xml(sheetPath);
-  if (!sheet) throw new Error('برگهٔ اول فایل اکسل خوانده نشد.');
+function sheetRows(sheet: Document, shared: string[]): string[][] {
   const rows: string[][] = [];
   for (const row of Array.from(sheet.getElementsByTagName('row'))) {
     const vals: string[] = [];
@@ -64,6 +49,37 @@ export async function readXlsx(file: File): Promise<string[][]> {
     rows.push(Array.from(vals, (x) => x ?? ''));
   }
   return rows.filter((r) => r.some(Boolean));
+}
+
+/** Every worksheet in workbook order, with its tab name. */
+export async function readXlsxSheets(file: File): Promise<{ name: string; rows: string[][] }[]> {
+  const files = await unzip(await file.arrayBuffer());
+  const dec = new TextDecoder();
+  const xml = (name: string) => { const b = files.get(name); return b ? new DOMParser().parseFromString(dec.decode(b), 'application/xml') : null; };
+  const shared: string[] = [];
+  const ss = xml('xl/sharedStrings.xml');
+  ss?.querySelectorAll('si').forEach((si) => shared.push(Array.from(si.getElementsByTagName('t')).map((t) => t.textContent ?? '').join('')));
+  const wb = xml('xl/workbook.xml'), rels = xml('xl/_rels/workbook.xml.rels');
+  const out: { name: string; rows: string[][] }[] = [];
+  const sheets = Array.from(wb?.getElementsByTagName('sheet') ?? []);
+  for (const [i, sh] of sheets.entries()) {
+    const rid = sh.getAttribute('r:id') ?? sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+    const target = rid && Array.from(rels?.getElementsByTagName('Relationship') ?? []).find((r) => r.getAttribute('Id') === rid)?.getAttribute('Target');
+    const path = target ? 'xl/' + target.replace(/^\/?xl\//, '').replace(/^\//, '') : `xl/worksheets/sheet${i + 1}.xml`;
+    const doc = xml(path);
+    if (doc) out.push({ name: sh.getAttribute('name') ?? `Sheet${i + 1}`, rows: sheetRows(doc, shared) });
+  }
+  if (!out.length) {
+    const doc = xml('xl/worksheets/sheet1.xml');
+    if (doc) out.push({ name: 'Sheet1', rows: sheetRows(doc, shared) });
+  }
+  if (!out.length) throw new Error('برگه‌ای در فایل اکسل خوانده نشد.');
+  return out;
+}
+
+/** First worksheet only. */
+export async function readXlsx(file: File): Promise<string[][]> {
+  return (await readXlsxSheets(file))[0].rows;
 }
 
 // Persian digits → Latin, Arabic ي/ك → Persian.

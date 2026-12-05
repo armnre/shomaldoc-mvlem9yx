@@ -13,6 +13,7 @@ const Row = z.object({
   username: z.string(), fullName: z.string(), department: z.string().default(''),
   studentNumber: z.string().default(''), nationalCode: z.string().default(''), programName: z.string().default(''),
   degree: z.string().default(''), eligible: z.boolean().default(true), academicRank: z.string().default(''), capacity: z.number().default(0),
+  phone: z.string().default(''), active: z.boolean().default(true), hasCapacity: z.boolean().default(true),
 });
 
 /**
@@ -47,8 +48,10 @@ export default createEndpoint({
       if (!k) return null;
       const hit = deps.find((d) => key(d.name) === k);
       if (hit) return hit.id;
-      const label = name.startsWith('مهندسی') || name.startsWith('گروه') ? name.replace(/^گروه\s*/, '') : `مهندسی ${name}`;
-      const d = await zite.departments.create({ record: { name: label, faculty: 'فنی و مهندسی', programs: null, profiles: null, theses: null } as never });
+      // Keep the Golestan name as-is («حقوق» stays «حقوق»; only a leading «گروه» is dropped).
+      const label = name.replace(/^گروه\s*/, '');
+      const faculty = /^مهندسی|معماری|نقشه/.test(label) ? 'فنی و مهندسی' : 'علوم انسانی';
+      const d = await zite.departments.create({ record: { name: label, faculty, programs: null, profiles: null, theses: null } as never });
       deps.push({ id: d.id, name: label });
       departmentsCreated.push(label);
       return d.id;
@@ -107,7 +110,17 @@ export default createEndpoint({
           initialPassword = username;
         }
 
+        // Mobile number from the sheet (used for SMS notifications); invalid/empty numbers are ignored.
+        let phone = norm(r.phone).replace(/[\s-]/g, '').replace(/^\+98|^0098/, '0');
+        if (/^9\d{9}$/.test(phone)) phone = '0' + phone;
+        if (!/^09\d{9}$/.test(phone)) phone = '';
+
         const existing = await zite.profiles.findOne({ filters: { username } });
+        if (existing) {
+          // Keep a capacity the admin already set when the sheet has no capacity column, and never overwrite a number the user entered.
+          if (input.kind === 'professor' && !r.hasCapacity && (existing.baseCapacity ?? 0) > 0) delete fields.baseCapacity;
+          if (phone && !existing.phone) fields.phone = phone;
+        } else if (phone) fields.phone = phone;
         if (existing) {
           const roles = Array.from(new Set([...(existing.roles ?? []), input.kind]));
           await zite.profiles.update({
@@ -121,7 +134,7 @@ export default createEndpoint({
         } else {
           await zite.profiles.create({
             record: {
-              username, fullName, roles: [input.kind], department: depId, disabled: false,
+              username, fullName, roles: [input.kind], department: depId, disabled: !r.active,
               studentNumber: null, nationalCode: null, degree: null, programName: null, academicRank: null, baseCapacity: 0, eligibleForThesis: false,
               ...fields, passwordHash: await hashPassword(initialPassword), failedLogins: 0, lockedUntil: null, mustChangePassword: true,
             } as never,
