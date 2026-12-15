@@ -181,6 +181,9 @@ export type ProfilesRecordType = {
   academicRank?: "مربی" | "استادیار" | "دانشیار" | "استاد" | string;
   /** "Base Capacity". 0 decimal places, format: local (e.g. 1,000,000.50) */
   baseCapacity?: number;
+  /** "Advisor Capacity". 0 decimal places, format: local (e.g. 1,000,000.50) */
+  advisorCapacity?: number;
+  facultyType?: "هیئت علمی" | "مدعو" | string;
   eligibleForThesis?: boolean;
   username?: string;
   passwordHash?: string;
@@ -210,6 +213,8 @@ export type ProfilesRecordInput = {
   degree: "کارشناسی ارشد" | "دکتری" | string | null;
   academicRank: "مربی" | "استادیار" | "دانشیار" | "استاد" | string | null;
   baseCapacity: string | number | null;
+  advisorCapacity: string | number | null;
+  facultyType: "هیئت علمی" | "مدعو" | string | null;
   eligibleForThesis: string | boolean | null;
   username: string | null;
   passwordHash: string | null;

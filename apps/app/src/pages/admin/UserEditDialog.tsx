@@ -26,7 +26,8 @@ export default function UserEditDialog({ user, departments, onClose, onSaved }: 
   const [f, setF] = useState({
     username: user?.username ?? '', fullName: user?.fullName ?? '', roles: (user?.roles ?? []) as AdminUpdateUserInputType['roles'],
     departmentId: user?.departmentId ?? '', studentNumber: user?.studentNumber ?? '', nationalCode: '', degree: user?.degree ?? '',
-    programName: user?.programName ?? '', programId: user?.programId ?? '', academicRank: user?.academicRank ?? '', baseCapacity: user?.baseCapacity ?? 0,
+    programName: user?.programName ?? '', programId: user?.programId ?? '', academicRank: user?.academicRank ?? '', baseCapacity: user?.baseCapacity ?? 0, advisorCapacity: user?.advisorCapacity ?? 0,
+    facultyType: (user?.facultyType === 'مدعو' ? 'مدعو' : 'هیئت علمی') as 'هیئت علمی' | 'مدعو',
     eligibleForThesis: user?.eligibleForThesis ?? false, disabled: user?.disabled ?? false,
   });
   const [temp, setTemp] = useState(user ? '' : genPassword());
@@ -115,7 +116,15 @@ export default function UserEditDialog({ user, departments, onClose, onSaved }: 
                   <SelectContent>{['مربی', 'استادیار', 'دانشیار', 'استاد'].map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
+              <div className="space-y-1.5">
+                <Label>نوع همکاری</Label>
+                <Select value={f.facultyType} onValueChange={(v) => set('facultyType', v as 'هیئت علمی' | 'مدعو')}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent><SelectItem value="هیئت علمی">عضو هیئت علمی</SelectItem><SelectItem value="مدعو">استاد مدعو</SelectItem></SelectContent>
+                </Select>
+              </div>
               <div className="space-y-1.5"><Label>ظرفیت راهنمایی</Label><Input type="number" min={0} max={50} value={f.baseCapacity} onChange={(e) => set('baseCapacity', Math.max(0, Math.min(50, Number(e.target.value) || 0)))} /></div>
+              <div className="space-y-1.5"><Label>ظرفیت مشاوره</Label><Input type="number" min={0} max={50} value={f.advisorCapacity} onChange={(e) => set('advisorCapacity', Math.max(0, Math.min(50, Number(e.target.value) || 0)))} /></div>
             </>
           )}
           {user && <label className="flex items-center gap-2 text-sm text-destructive sm:col-span-2"><Checkbox checked={f.disabled} onCheckedChange={(c) => set('disabled', !!c)} />غیرفعال‌سازی حساب (نشست‌های فعال بسته می‌شود)</label>}

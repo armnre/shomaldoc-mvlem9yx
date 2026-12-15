@@ -50,7 +50,7 @@ export default function SupervisorPicker({ onDone, rejected }: { onDone: () => v
                 </div>
                 <Progress value={p.capacity ? ((p.used + p.pending) / p.capacity) * 100 : 100} className="mt-2 h-1.5" />
                 <div className="mt-1 text-xs text-muted-foreground">
-                  ظرفیت {fa(p.capacity)} · مصرف‌شده {fa(p.used)} · در انتظار {fa(p.pending)} · {full ? 'تکمیل' : `باقی‌مانده ${fa(p.remaining)}`}
+                  ظرفیت راهنمایی {fa(p.capacity)} · مصرف‌شده {fa(p.used)} · در انتظار {fa(p.pending)} · {full ? 'تکمیل' : `باقی‌مانده ${fa(p.remaining)}`}
                 </div>
               </button>
             );

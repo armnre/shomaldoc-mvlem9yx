@@ -18,6 +18,7 @@ import type { default as _GraduationItemsEp } from '../src/api/graduationItems';
 import type { default as _ListDepartmentsEp } from '../src/api/listDepartments';
 import type { default as _ListMastersProgramsEp } from '../src/api/listMastersPrograms';
 import type { default as _ListProfessorsEp } from '../src/api/listProfessors';
+import type { default as _ProfessorCapacitiesEp } from '../src/api/professorCapacities';
 import type { default as _ListReviewerCandidatesEp } from '../src/api/listReviewerCandidates';
 import type { default as _ListThesesEp } from '../src/api/listTheses';
 import type { default as _LoginEp } from '../src/api/login';
@@ -127,6 +128,11 @@ type _ListProfessorsCfg = typeof _ListProfessorsEp;
 export type ListProfessorsInputType = NonNullable<_ListProfessorsCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_ListProfessorsCfg['execute']>[0]['input'];
 export type ListProfessorsOutputType = Awaited<ReturnType<_ListProfessorsCfg['execute']>>;
 export const listProfessors = createCaller<ListProfessorsInputType, ListProfessorsOutputType>('listProfessors');
+
+type _ProfessorCapacitiesCfg = typeof _ProfessorCapacitiesEp;
+export type ProfessorCapacitiesInputType = NonNullable<_ProfessorCapacitiesCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_ProfessorCapacitiesCfg['execute']>[0]['input'];
+export type ProfessorCapacitiesOutputType = Awaited<ReturnType<_ProfessorCapacitiesCfg['execute']>>;
+export const professorCapacities = createCaller<ProfessorCapacitiesInputType, ProfessorCapacitiesOutputType>('professorCapacities');
 
 type _ListReviewerCandidatesCfg = typeof _ListReviewerCandidatesEp;
 export type ListReviewerCandidatesInputType = NonNullable<_ListReviewerCandidatesCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_ListReviewerCandidatesCfg['execute']>[0]['input'];
@@ -291,6 +297,7 @@ export const api = {
   listDepartments,
   listMastersPrograms,
   listProfessors,
+  professorCapacities,
   listReviewerCandidates,
   listTheses,
   login,

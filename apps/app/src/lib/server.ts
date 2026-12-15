@@ -266,20 +266,50 @@ export async function notify(profileIds: string[], title: string, body: string, 
 export const fdate = (iso?: string | null) => (iso ? new Intl.DateTimeFormat('fa-IR-u-ca-persian', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Tehran' }).format(new Date(iso)) : '—');
 
 // ---------- Capacity ----------
+// Each professor has a separate, manually set capacity per role (set by graduate office / admin):
+//   supervisor (راهنما) = Profiles.baseCapacity, advisor (مشاور) = Profiles.advisorCapacity.
+// Supervisor usage counts first supervisor + co-supervisor seats + pending supervisor requests; advisor usage counts advisor seats.
 const RELEASED = ['REJECTED', 'CANCELLED'];
+export type CapRole = 'supervisor' | 'advisor';
+export type CapUsage = { used: number; pending: number; advisorUsed: number };
 export async function capacityFor(profIds: string[]) {
-  const out: Record<string, { used: number; pending: number }> = {};
-  for (const id of profIds) out[id] = { used: 0, pending: 0 };
+  const out: Record<string, CapUsage> = {};
+  for (const id of profIds) out[id] = { used: 0, pending: 0, advisorUsed: 0 };
   if (!profIds.length) return out;
-  const { records: theses } = await zite.theses.findAll({ filters: { supervisorId: { in: profIds } }, limit: 2000 });
-  for (const t of theses) if (t.supervisorId && out[t.supervisorId] && !RELEASED.includes(t.status ?? '')) out[t.supervisorId].used++;
-  const { records: reqs } = await zite.supervisorRequests.findAll({ filters: { professorId: { in: profIds }, requestStatus: 'pending' }, limit: 2000 });
+  const [{ records: asSup }, { records: asAdv }, { records: reqs }, { records: seats }] = await Promise.all([
+    zite.theses.findAll({ filters: { supervisorId: { in: profIds } }, limit: 2000 }),
+    zite.theses.findAll({ filters: { advisorId: { in: profIds } }, limit: 2000 }),
+    zite.supervisorRequests.findAll({ filters: { professorId: { in: profIds }, requestStatus: 'pending' }, limit: 2000 }),
+    zite.thesisCommittee.findAll({ filters: { professorId: { in: profIds }, isActive: true }, limit: 2000 }),
+  ]);
+  const live = (status?: string | null) => !RELEASED.includes(status ?? '');
+  for (const t of asSup) if (t.supervisorId && out[t.supervisorId] && live(t.status)) out[t.supervisorId].used++;
   for (const r of reqs) if (r.professorId && out[r.professorId]) out[r.professorId].pending++;
+  const seatThesisIds = [...new Set(seats.map((r) => r.thesisId).filter((x): x is string => !!x))];
+  const theses = new Map<string, { status?: string; supervisorId?: string }>();
+  if (seatThesisIds.length) {
+    const { records } = await zite.theses.findAll({ filters: { id: { in: seatThesisIds } }, limit: 2000 });
+    for (const t of records) theses.set(t.id, { status: t.status, supervisorId: t.supervisorId });
+  }
+  const counted = new Set<string>();
+  for (const r of seats) {
+    const pid = r.professorId ?? '';
+    const t = theses.get(r.thesisId ?? '');
+    if (!out[pid] || !t || !live(t.status)) continue;
+    const key = `${r.committeeRole}:${pid}:${r.thesisId}`;
+    if (counted.has(key)) continue;
+    counted.add(key);
+    if (r.committeeRole === 'advisor') out[pid].advisorUsed++;
+    else if (r.committeeRole === 'supervisor' && t.supervisorId !== pid) out[pid].used++;
+  }
+  // Legacy theses: first advisor stored only on Theses.advisorId.
+  for (const t of asAdv) if (t.advisorId && out[t.advisorId] && live(t.status) && !counted.has(`advisor:${t.advisorId}:${t.id}`)) out[t.advisorId].advisorUsed++;
   return out;
 }
-export async function remainingCapacity(p: Profile) {
-  const c = (await capacityFor([p.id]))[p.id];
-  return (p.baseCapacity ?? 0) - c.used - c.pending;
+export const capacityOf = (p: Profile, role: CapRole) => (role === 'advisor' ? p.advisorCapacity ?? 0 : p.baseCapacity ?? 0);
+export const remainingOf = (p: Profile, c: CapUsage, role: CapRole) => (role === 'advisor' ? capacityOf(p, role) - c.advisorUsed : capacityOf(p, role) - c.used - c.pending);
+export async function remainingCapacity(p: Profile, role: CapRole = 'supervisor') {
+  return remainingOf(p, (await capacityFor([p.id]))[p.id], role);
 }
 
 // ---------- Scope ----------
@@ -466,6 +496,18 @@ export async function validateCommittee(t: ThesesRecordType, coSupervisorIds: st
     const prof = profs.find((x) => x.id === id);
     if (!prof || prof.disabled || !prof.roles?.includes('professor')) bad('استاد انتخاب‌شده در سامانه معتبر نیست.');
     if (first(prof.department) !== first(t.department)) bad(`«${prof.fullName ?? ''}» عضو گروه آموزشی این پرونده نیست.`);
+  }
+  // Role-specific capacity: only newly added seats consume capacity (current members are already counted).
+  const cur = await activeCommittee(t);
+  const newSup = coSupervisorIds.filter((id) => !cur.supervisors.includes(id));
+  const newAdv = advisorIds.filter((id) => !cur.advisors.includes(id));
+  if (!newSup.length && !newAdv.length) return;
+  const usage = await capacityFor([...newSup, ...newAdv]);
+  for (const [ids, role] of [[newSup, 'supervisor'], [newAdv, 'advisor']] as const) {
+    for (const id of ids) {
+      const prof = profs.find((x) => x.id === id)!;
+      if (remainingOf(prof, usage[id], role) <= 0) bad(`ظرفیت ${role === 'advisor' ? 'مشاوره' : 'راهنمایی'} «${prof.fullName ?? ''}» تکمیل است.`);
+    }
   }
 }
 

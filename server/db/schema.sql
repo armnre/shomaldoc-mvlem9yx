@@ -25,6 +25,8 @@ CREATE TABLE IF NOT EXISTS "Profiles" (
   "degree" text,
   "academicRank" text,
   "baseCapacity" double precision,
+  "advisorCapacity" double precision,
+  "facultyType" text,
   "eligibleForThesis" boolean,
   "username" text,
   "passwordHash" text,
@@ -45,6 +47,8 @@ ALTER TABLE "Profiles" ADD COLUMN IF NOT EXISTS "programName" text;
 ALTER TABLE "Profiles" ADD COLUMN IF NOT EXISTS "degree" text;
 ALTER TABLE "Profiles" ADD COLUMN IF NOT EXISTS "academicRank" text;
 ALTER TABLE "Profiles" ADD COLUMN IF NOT EXISTS "baseCapacity" double precision;
+ALTER TABLE "Profiles" ADD COLUMN IF NOT EXISTS "advisorCapacity" double precision;
+ALTER TABLE "Profiles" ADD COLUMN IF NOT EXISTS "facultyType" text;
 ALTER TABLE "Profiles" ADD COLUMN IF NOT EXISTS "eligibleForThesis" boolean;
 ALTER TABLE "Profiles" ADD COLUMN IF NOT EXISTS "username" text;
 ALTER TABLE "Profiles" ADD COLUMN IF NOT EXISTS "passwordHash" text;

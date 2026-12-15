@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
-  BarChart3, Building2, CalendarRange, ClipboardList, FileText, FolderOpen, Inbox, LayoutDashboard, LogOut,
+  BarChart3, Building2, CalendarRange, ClipboardList, FileText, FolderOpen, Gauge, Inbox, LayoutDashboard, LogOut,
   Menu, MoreHorizontal, Moon, ScrollText, Settings, SlidersHorizontal, Sun, UserRound, Users, Wallet, type LucideIcon,
 } from 'lucide-react';
 import { Button } from '@project/components/ui/button';
@@ -19,13 +19,13 @@ const NAV: Record<string, Item[]> = {
   student: [{ to: '/', label: 'پرونده من', icon: FileText }, { to: '/profile', label: 'حساب کاربری', icon: UserRound }],
   professor: [{ to: '/', label: 'کارتابل', icon: Inbox }, { to: '/theses', label: 'دانشجویان من', icon: FolderOpen }],
   group_manager: [{ to: '/', label: 'داشبورد گروه', icon: LayoutDashboard }, { to: '/theses', label: 'پرونده‌های گروه', icon: FolderOpen }, { to: '/reports', label: 'گزارش‌ها', icon: BarChart3 }],
-  graduate_office: [{ to: '/', label: 'داشبورد', icon: LayoutDashboard }, { to: '/theses', label: 'همهٔ پرونده‌ها', icon: FolderOpen }, { to: '/terms', label: 'ترم‌ها و کنترل ترم', icon: CalendarRange }, { to: '/reports', label: 'گزارش‌ها', icon: BarChart3 }],
+  graduate_office: [{ to: '/', label: 'داشبورد', icon: LayoutDashboard }, { to: '/theses', label: 'همهٔ پرونده‌ها', icon: FolderOpen }, { to: '/terms', label: 'ترم‌ها و کنترل ترم', icon: CalendarRange }, { to: '/capacities', label: 'ظرفیت استادان', icon: Gauge }, { to: '/reports', label: 'گزارش‌ها', icon: BarChart3 }],
   reviewer: [{ to: '/', label: 'کارتابل داوری', icon: ClipboardList }],
   finance: [{ to: '/', label: 'کارتابل مالی', icon: Wallet }, { to: '/theses', label: 'پرونده‌های تمدید', icon: FolderOpen }],
   admin: [
     { to: '/', label: 'داشبورد', icon: LayoutDashboard }, { to: '/theses', label: 'پرونده‌ها', icon: FolderOpen },
     { to: '/admin/users', label: 'کاربران و نقش‌ها', icon: Users }, { to: '/admin/departments', label: 'گروه‌های آموزشی', icon: Building2 },
-    { to: '/admin/config', label: 'پیکربندی فرآیند', icon: SlidersHorizontal }, { to: '/terms', label: 'ترم‌ها', icon: CalendarRange },
+    { to: '/admin/config', label: 'پیکربندی فرآیند', icon: SlidersHorizontal }, { to: '/terms', label: 'ترم‌ها', icon: CalendarRange }, { to: '/capacities', label: 'ظرفیت استادان', icon: Gauge },
     { to: '/reports', label: 'گزارش‌ها', icon: BarChart3 }, { to: '/admin/settings', label: 'تنظیمات', icon: Settings },
     { to: '/admin/audit', label: 'رویدادها', icon: ScrollText },
   ],

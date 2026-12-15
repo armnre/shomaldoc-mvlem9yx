@@ -135,7 +135,7 @@ export default createEndpoint({
           await zite.profiles.create({
             record: {
               username, fullName, roles: [input.kind], department: depId, disabled: !r.active,
-              studentNumber: null, nationalCode: null, degree: null, programName: null, academicRank: null, baseCapacity: 0, eligibleForThesis: false,
+              studentNumber: null, nationalCode: null, degree: null, programName: null, academicRank: null, baseCapacity: 0, advisorCapacity: 0, facultyType: null, eligibleForThesis: false,
               ...fields, passwordHash: await hashPassword(initialPassword), failedLogins: 0, lockedUntil: null, mustChangePassword: true,
             } as never,
           });

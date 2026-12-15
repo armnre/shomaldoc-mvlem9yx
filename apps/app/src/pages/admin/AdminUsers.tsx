@@ -103,7 +103,7 @@ export default function AdminUsers() {
                   {u.disabled && <Badge variant="destructive">غیرفعال</Badge>}
                   {u.locked && <Badge variant="destructive" className="gap-1"><Lock className="h-3 w-3" />قفل موقت</Badge>}
                   {u.mustChangePassword && !u.disabled && <Badge variant="outline">رمز موقت</Badge>}
-                  {u.roles.includes('professor') && <div>ظرفیت: {fa(u.baseCapacity)}</div>}
+                  {u.roles.includes('professor') && <div>{u.facultyType === 'مدعو' ? 'مدعو · ' : ''}راهنمایی: {fa(u.baseCapacity)} · مشاوره: {fa(u.advisorCapacity)}</div>}
                   {u.roles.includes('student') && <div>{u.eligibleForThesis ? 'واجد شرایط پایان‌نامه' : 'فاقد مجوز پایان‌نامه'}</div>}
                 </TableCell>
                 <TableCell><Button size="sm" variant="ghost" onClick={() => setEdit(u)}>ویرایش</Button></TableCell>

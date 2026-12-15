@@ -143,7 +143,7 @@ export default function ProposalWizard({ d, onDone }: { d: D; onDone: () => void
           <div className="space-y-3">
             <p className="text-xs text-muted-foreground">حداکثر {fa(maxSupervisors)} استاد راهنما (شامل راهنمای اول) طبق تنظیمات سامانه. این جایگاه اختیاری است.</p>
             {draft.coSupervisorIds.map((id, i) => (
-              <ProfessorSlot key={i} label={`استاد راهنمای ${ORD[i + 1] ?? fa(i + 2)}`} value={id} profs={profs} taken={taken}
+              <ProfessorSlot key={i} role="supervisor" label={`استاد راهنمای ${ORD[i + 1] ?? fa(i + 2)}`} value={id} profs={profs} taken={taken}
                 onChange={(v) => set({ coSupervisorIds: draft.coSupervisorIds.map((x, j) => (j === i ? v : x)) })}
                 onRemove={() => set({ coSupervisorIds: draft.coSupervisorIds.filter((_, j) => j !== i) })} />
             ))}
@@ -154,7 +154,7 @@ export default function ProposalWizard({ d, onDone }: { d: D; onDone: () => void
           <div className="space-y-3">
             <p className="text-xs text-muted-foreground">حداکثر {fa(maxAdvisors)} استاد مشاور طبق تنظیمات سامانه. این جایگاه اختیاری است.</p>
             {draft.advisorIds.map((id, i) => (
-              <ProfessorSlot key={i} label={`استاد مشاور ${ORD[i] ?? fa(i + 1)}`} value={id} profs={profs} taken={taken}
+              <ProfessorSlot key={i} role="advisor" label={`استاد مشاور ${ORD[i] ?? fa(i + 1)}`} value={id} profs={profs} taken={taken}
                 onChange={(v) => set({ advisorIds: draft.advisorIds.map((x, j) => (j === i ? v : x)) })}
                 onRemove={() => set({ advisorIds: draft.advisorIds.filter((_, j) => j !== i) })} />
             ))}

@@ -19,7 +19,7 @@ export default createEndpoint({
         fullName: input.fullName.trim(), username, passwordHash: await hashPassword(input.password), roles: ['admin'],
         failedLogins: 0, lockedUntil: null, mustChangePassword: false, disabled: false,
         department: null, studentNumber: null, nationalCode: null, programName: null, degree: null,
-        academicRank: null, baseCapacity: null, eligibleForThesis: false,
+        academicRank: null, baseCapacity: null, advisorCapacity: null, facultyType: null, eligibleForThesis: false,
       },
     });
     await audit({ action: 'راه‌اندازی اولیه و ایجاد مدیر سیستم', actor: p.id, role: 'system' });

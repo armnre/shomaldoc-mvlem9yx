@@ -25,7 +25,7 @@ export default function ReportsPage() {
   if (!d) return <div className="grid gap-4 md:grid-cols-4">{Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-24" />)}</div>;
   const k = d.kpis;
   const csv = () => {
-    const lines = ['استاد,فعال,دفاع‌شده,ظرفیت', ...d.supervisors.map((s) => `${s.name},${s.active},${s.defended},${s.capacity}`)];
+    const lines = ['استاد,فعال,دفاع‌شده,ظرفیت راهنمایی', ...d.supervisors.map((s) => `${s.name},${s.active},${s.defended},${s.capacity}`)];
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv' }));
     a.download = 'supervisors-report.csv';
@@ -71,7 +71,7 @@ export default function ReportsPage() {
         </CardHeader>
         <CardContent className="overflow-x-auto">
           <Table className="min-w-[420px]">
-            <TableHeader><TableRow><TableHead>استاد</TableHead><TableHead>در جریان</TableHead><TableHead>دفاع‌شده</TableHead><TableHead>ظرفیت پایه</TableHead></TableRow></TableHeader>
+            <TableHeader><TableRow><TableHead>استاد</TableHead><TableHead>در جریان</TableHead><TableHead>دفاع‌شده</TableHead><TableHead>ظرفیت راهنمایی</TableHead></TableRow></TableHeader>
             <TableBody>
               {d.supervisors.map((s) => (
                 <TableRow key={s.name}><TableCell>{s.name}</TableCell><TableCell>{fa(s.active)}</TableCell><TableCell>{fa(s.defended)}</TableCell>

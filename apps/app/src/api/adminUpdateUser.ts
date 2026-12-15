@@ -22,6 +22,8 @@ export default createEndpoint({
     programName: z.string(),
     academicRank: z.string(),
     baseCapacity: z.number().int().min(0).max(50),
+    advisorCapacity: z.number().int().min(0).max(50).optional(),
+    facultyType: z.enum(['هیئت علمی', 'مدعو']).optional(),
     eligibleForThesis: z.boolean(),
     disabled: z.boolean(),
   }),
@@ -42,7 +44,10 @@ export default createEndpoint({
       ...(input.programId !== undefined ? { program: input.programId } : {}),
       studentNumber: input.studentNumber.trim() || null, ...(input.nationalCode ? { nationalCode: input.nationalCode } : {}),
       degree: input.degree || null, programName: input.programName.trim() || null, academicRank: input.academicRank || null,
-      baseCapacity: input.baseCapacity, eligibleForThesis: input.eligibleForThesis, disabled: input.disabled,
+      baseCapacity: input.baseCapacity,
+      ...(input.advisorCapacity !== undefined ? { advisorCapacity: input.advisorCapacity } : {}),
+      ...(input.facultyType ? { facultyType: input.facultyType } : {}),
+      eligibleForThesis: input.eligibleForThesis, disabled: input.disabled,
     };
     if (input.profileId) {
       const target = await zite.profiles.findOne({ id: input.profileId });

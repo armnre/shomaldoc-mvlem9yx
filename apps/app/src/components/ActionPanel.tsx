@@ -120,11 +120,15 @@ export default function ActionPanel(props: { thesisId: string; departmentId: str
                 <Select value={target} onValueChange={setTarget}>
                   <SelectTrigger><SelectValue placeholder="انتخاب استاد" /></SelectTrigger>
                   <SelectContent>
-                    {profs.filter((p) => p.id !== props.supervisorId).map((p) => (
-                      <SelectItem key={p.id} value={p.id} disabled={open === 'group_assign_supervisor' && p.remaining <= 0}>
-                        {p.name} — ظرفیت باقی‌مانده: {fa(Math.max(0, p.remaining))}
-                      </SelectItem>
-                    ))}
+                    {profs.filter((p) => p.id !== props.supervisorId).map((p) => {
+                      const asSup = open === 'group_assign_supervisor';
+                      const left = asSup ? p.remaining : p.advisorRemaining;
+                      return (
+                        <SelectItem key={p.id} value={p.id} disabled={left <= 0}>
+                          {p.name}{p.facultyType === 'مدعو' ? ' (مدعو)' : ''} — {left <= 0 ? `ظرفیت ${asSup ? 'راهنمایی' : 'مشاوره'} تکمیل` : `ظرفیت ${asSup ? 'راهنمایی' : 'مشاوره'} باقی‌مانده: ${fa(left)}`}
+                        </SelectItem>
+                      );
+                    })}
                   </SelectContent>
                 </Select>
               </div>
