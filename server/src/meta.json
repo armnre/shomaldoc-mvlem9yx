@@ -1,4 +1,124 @@
 {
+ "ThesisCommittee": {
+  "accessor": "thesisCommittee",
+  "fields": {
+   "label": {
+    "kind": "text"
+   },
+   "thesisId": {
+    "kind": "text"
+   },
+   "professorId": {
+    "kind": "text"
+   },
+   "committeeRole": {
+    "kind": "text"
+   },
+   "position": {
+    "kind": "number"
+   },
+   "isActive": {
+    "kind": "boolean"
+   },
+   "assignedById": {
+    "kind": "text"
+   },
+   "assignedAt": {
+    "kind": "datetime"
+   },
+   "removedById": {
+    "kind": "text"
+   },
+   "removedAt": {
+    "kind": "datetime"
+   },
+   "note": {
+    "kind": "text"
+   },
+   "created": {
+    "kind": "created"
+   }
+  }
+ },
+ "IranDocSteps": {
+  "accessor": "iranDocSteps",
+  "fields": {
+   "label": {
+    "kind": "text"
+   },
+   "thesisId": {
+    "kind": "text"
+   },
+   "stage": {
+    "kind": "text"
+   },
+   "trackingCode": {
+    "kind": "text"
+   },
+   "doneOn": {
+    "kind": "date"
+   },
+   "similarityPercent": {
+    "kind": "number"
+   },
+   "files": {
+    "kind": "attachments"
+   },
+   "stepStatus": {
+    "kind": "text"
+   },
+   "reviewComment": {
+    "kind": "text"
+   },
+   "submittedById": {
+    "kind": "text"
+   },
+   "reviewedById": {
+    "kind": "text"
+   },
+   "reviewedAt": {
+    "kind": "datetime"
+   },
+   "isActive": {
+    "kind": "boolean"
+   },
+   "created": {
+    "kind": "created"
+   }
+  }
+ },
+ "FormTemplates": {
+  "accessor": "formTemplates",
+  "fields": {
+   "title": {
+    "kind": "text"
+   },
+   "stage": {
+    "kind": "text"
+   },
+   "audience": {
+    "kind": "text"
+   },
+   "description": {
+    "kind": "text"
+   },
+   "files": {
+    "kind": "attachments"
+   },
+   "sortOrder": {
+    "kind": "number"
+   },
+   "isActive": {
+    "kind": "boolean"
+   },
+   "createdById": {
+    "kind": "text"
+   },
+   "created": {
+    "kind": "created"
+   }
+  }
+ },
  "Departments": {
   "accessor": "departments",
   "fields": {
@@ -10,6 +130,13 @@
    },
    "programs": {
     "kind": "json"
+   },
+   "facultyRef": {
+    "kind": "link",
+    "table": "DepartmentsFaculties",
+    "self": "departmentsId",
+    "other": "facultiesId",
+    "target": "Faculties"
    },
    "profiles": {
     "kind": "link",
@@ -31,13 +158,6 @@
     "self": "departmentsId",
     "other": "programsId",
     "target": "Programs"
-   },
-   "facultyRef": {
-    "kind": "link",
-    "table": "DepartmentsFaculties",
-    "self": "departmentsId",
-    "other": "facultiesId",
-    "target": "Faculties"
    }
   }
  },
@@ -49,13 +169,6 @@
    },
    "roles": {
     "kind": "json"
-   },
-   "department": {
-    "kind": "link",
-    "table": "DepartmentsProfiles",
-    "self": "profilesId",
-    "other": "departmentsId",
-    "target": "Departments"
    },
    "studentNumber": {
     "kind": "text"
@@ -102,13 +215,6 @@
    "disabled": {
     "kind": "boolean"
    },
-   "program": {
-    "kind": "link",
-    "table": "ProfilesPrograms",
-    "self": "profilesId",
-    "other": "programsId",
-    "target": "Programs"
-   },
    "email": {
     "kind": "text"
    },
@@ -120,6 +226,47 @@
    },
    "notifySms": {
     "kind": "boolean"
+   },
+   "specialization": {
+    "kind": "text"
+   },
+   "researchInterests": {
+    "kind": "text"
+   },
+   "education": {
+    "kind": "text"
+   },
+   "bio": {
+    "kind": "text"
+   },
+   "officeHours": {
+    "kind": "text"
+   },
+   "website": {
+    "kind": "text"
+   },
+   "scholarUrl": {
+    "kind": "text"
+   },
+   "orcid": {
+    "kind": "text"
+   },
+   "profileUpdatedAt": {
+    "kind": "datetime"
+   },
+   "department": {
+    "kind": "link",
+    "table": "DepartmentsProfiles",
+    "self": "profilesId",
+    "other": "departmentsId",
+    "target": "Departments"
+   },
+   "program": {
+    "kind": "link",
+    "table": "ProfilesPrograms",
+    "self": "profilesId",
+    "other": "programsId",
+    "target": "Programs"
    }
   }
  },
@@ -128,13 +275,6 @@
   "fields": {
    "thesisCode": {
     "kind": "text"
-   },
-   "department": {
-    "kind": "link",
-    "table": "DepartmentsTheses",
-    "self": "thesesId",
-    "other": "departmentsId",
-    "target": "Departments"
    },
    "titleFa": {
     "kind": "text"
@@ -166,36 +306,6 @@
    "proposalApprovedAt": {
     "kind": "datetime"
    },
-   "approvalDateSetById": {
-    "kind": "text"
-   },
-   "approvalDateSetAt": {
-    "kind": "datetime"
-   },
-   "proposalDraft": {
-    "kind": "text"
-   },
-   "supervisorRequests": {
-    "kind": "link",
-    "table": "SupervisorRequestsTheses",
-    "self": "thesesId",
-    "other": "supervisorRequestsId",
-    "target": "SupervisorRequests"
-   },
-   "documentVersions": {
-    "kind": "link",
-    "table": "DocumentVersionsTheses",
-    "self": "thesesId",
-    "other": "documentVersionsId",
-    "target": "DocumentVersions"
-   },
-   "auditLogs": {
-    "kind": "link",
-    "table": "AuditLogsTheses",
-    "self": "thesesId",
-    "other": "auditLogsId",
-    "target": "AuditLogs"
-   },
    "studentId": {
     "kind": "text"
    },
@@ -213,20 +323,6 @@
    },
    "thesisApprovedAt": {
     "kind": "datetime"
-   },
-   "iranDocRecords": {
-    "kind": "link",
-    "table": "IranDocRecordsTheses",
-    "self": "thesesId",
-    "other": "iranDocRecordsId",
-    "target": "IranDocRecords"
-   },
-   "extensions": {
-    "kind": "link",
-    "table": "ExtensionsTheses",
-    "self": "thesesId",
-    "other": "extensionsId",
-    "target": "Extensions"
    },
    "similarityPercent": {
     "kind": "number"
@@ -252,20 +348,6 @@
    "defendedAt": {
     "kind": "datetime"
    },
-   "reviews": {
-    "kind": "link",
-    "table": "ReviewsTheses",
-    "self": "thesesId",
-    "other": "reviewsId",
-    "target": "Reviews"
-   },
-   "program": {
-    "kind": "link",
-    "table": "ProgramsTheses",
-    "self": "thesesId",
-    "other": "programsId",
-    "target": "Programs"
-   },
    "formAnswers": {
     "kind": "text"
    },
@@ -277,6 +359,71 @@
    },
    "graduatedAt": {
     "kind": "datetime"
+   },
+   "approvalDateSetById": {
+    "kind": "text"
+   },
+   "approvalDateSetAt": {
+    "kind": "datetime"
+   },
+   "proposalDraft": {
+    "kind": "text"
+   },
+   "department": {
+    "kind": "link",
+    "table": "DepartmentsTheses",
+    "self": "thesesId",
+    "other": "departmentsId",
+    "target": "Departments"
+   },
+   "program": {
+    "kind": "link",
+    "table": "ProgramsTheses",
+    "self": "thesesId",
+    "other": "programsId",
+    "target": "Programs"
+   },
+   "supervisorRequests": {
+    "kind": "link",
+    "table": "SupervisorRequestsTheses",
+    "self": "thesesId",
+    "other": "supervisorRequestsId",
+    "target": "SupervisorRequests"
+   },
+   "documentVersions": {
+    "kind": "link",
+    "table": "DocumentVersionsTheses",
+    "self": "thesesId",
+    "other": "documentVersionsId",
+    "target": "DocumentVersions"
+   },
+   "auditLogs": {
+    "kind": "link",
+    "table": "AuditLogsTheses",
+    "self": "thesesId",
+    "other": "auditLogsId",
+    "target": "AuditLogs"
+   },
+   "iranDocRecords": {
+    "kind": "link",
+    "table": "IranDocRecordsTheses",
+    "self": "thesesId",
+    "other": "iranDocRecordsId",
+    "target": "IranDocRecords"
+   },
+   "extensions": {
+    "kind": "link",
+    "table": "ExtensionsTheses",
+    "self": "thesesId",
+    "other": "extensionsId",
+    "target": "Extensions"
+   },
+   "reviews": {
+    "kind": "link",
+    "table": "ReviewsTheses",
+    "self": "thesesId",
+    "other": "reviewsId",
+    "target": "Reviews"
    },
    "topicChanges": {
     "kind": "link",
@@ -307,13 +454,6 @@
    "summary": {
     "kind": "text"
    },
-   "thesis": {
-    "kind": "link",
-    "table": "SupervisorRequestsTheses",
-    "self": "supervisorRequestsId",
-    "other": "thesesId",
-    "target": "Theses"
-   },
    "requestStatus": {
     "kind": "text"
    },
@@ -325,6 +465,13 @@
    },
    "professorId": {
     "kind": "text"
+   },
+   "thesis": {
+    "kind": "link",
+    "table": "SupervisorRequestsTheses",
+    "self": "supervisorRequestsId",
+    "other": "thesesId",
+    "target": "Theses"
    }
   }
  },
@@ -333,13 +480,6 @@
   "fields": {
    "label": {
     "kind": "text"
-   },
-   "thesis": {
-    "kind": "link",
-    "table": "DocumentVersionsTheses",
-    "self": "documentVersionsId",
-    "other": "thesesId",
-    "target": "Theses"
    },
    "kind": {
     "kind": "text"
@@ -364,6 +504,13 @@
    },
    "submittedById": {
     "kind": "text"
+   },
+   "thesis": {
+    "kind": "link",
+    "table": "DocumentVersionsTheses",
+    "self": "documentVersionsId",
+    "other": "thesesId",
+    "target": "Theses"
    }
   }
  },
@@ -372,13 +519,6 @@
   "fields": {
    "action": {
     "kind": "text"
-   },
-   "thesis": {
-    "kind": "link",
-    "table": "AuditLogsTheses",
-    "self": "auditLogsId",
-    "other": "thesesId",
-    "target": "Theses"
    },
    "actorRole": {
     "kind": "text"
@@ -400,6 +540,13 @@
    },
    "ipAddress": {
     "kind": "text"
+   },
+   "thesis": {
+    "kind": "link",
+    "table": "AuditLogsTheses",
+    "self": "auditLogsId",
+    "other": "thesesId",
+    "target": "Theses"
    }
   }
  },
@@ -452,13 +599,6 @@
    "trackingCode": {
     "kind": "text"
    },
-   "thesis": {
-    "kind": "link",
-    "table": "IranDocRecordsTheses",
-    "self": "iranDocRecordsId",
-    "other": "thesesId",
-    "target": "Theses"
-   },
    "registeredOn": {
     "kind": "date"
    },
@@ -479,6 +619,13 @@
    },
    "created": {
     "kind": "created"
+   },
+   "thesis": {
+    "kind": "link",
+    "table": "IranDocRecordsTheses",
+    "self": "iranDocRecordsId",
+    "other": "thesesId",
+    "target": "Theses"
    }
   }
  },
@@ -487,13 +634,6 @@
   "fields": {
    "label": {
     "kind": "text"
-   },
-   "thesis": {
-    "kind": "link",
-    "table": "ExtensionsTheses",
-    "self": "extensionsId",
-    "other": "thesesId",
-    "target": "Theses"
    },
    "reason": {
     "kind": "text"
@@ -527,6 +667,13 @@
    },
    "created": {
     "kind": "created"
+   },
+   "thesis": {
+    "kind": "link",
+    "table": "ExtensionsTheses",
+    "self": "extensionsId",
+    "other": "thesesId",
+    "target": "Theses"
    }
   }
  },
@@ -556,13 +703,6 @@
    "label": {
     "kind": "text"
    },
-   "thesis": {
-    "kind": "link",
-    "table": "ReviewsTheses",
-    "self": "reviewsId",
-    "other": "thesesId",
-    "target": "Theses"
-   },
    "reviewerId": {
     "kind": "text"
    },
@@ -586,6 +726,13 @@
    },
    "round": {
     "kind": "number"
+   },
+   "thesis": {
+    "kind": "link",
+    "table": "ReviewsTheses",
+    "self": "reviewsId",
+    "other": "thesesId",
+    "target": "Theses"
    }
   }
  },
@@ -642,13 +789,6 @@
    "degree": {
     "kind": "text"
    },
-   "department": {
-    "kind": "link",
-    "table": "DepartmentsPrograms",
-    "self": "programsId",
-    "other": "departmentsId",
-    "target": "Departments"
-   },
    "isActive": {
     "kind": "boolean"
    },
@@ -668,6 +808,13 @@
     "self": "programsId",
     "other": "thesesId",
     "target": "Theses"
+   },
+   "department": {
+    "kind": "link",
+    "table": "DepartmentsPrograms",
+    "self": "programsId",
+    "other": "departmentsId",
+    "target": "Departments"
    }
   }
  },
@@ -698,13 +845,6 @@
    "label": {
     "kind": "text"
    },
-   "form": {
-    "kind": "link",
-    "table": "DynamicFormsFormFields",
-    "self": "formFieldsId",
-    "other": "dynamicFormsId",
-    "target": "DynamicForms"
-   },
    "fieldKey": {
     "kind": "text"
    },
@@ -728,6 +868,13 @@
    },
    "helpText": {
     "kind": "text"
+   },
+   "form": {
+    "kind": "link",
+    "table": "DynamicFormsFormFields",
+    "self": "formFieldsId",
+    "other": "dynamicFormsId",
+    "target": "DynamicForms"
    }
   }
  },
@@ -736,13 +883,6 @@
   "fields": {
    "label": {
     "kind": "text"
-   },
-   "thesis": {
-    "kind": "link",
-    "table": "ThesesTopicChanges",
-    "self": "topicChangesId",
-    "other": "thesesId",
-    "target": "Theses"
    },
    "oldTitle": {
     "kind": "text"
@@ -773,6 +913,13 @@
    },
    "created": {
     "kind": "created"
+   },
+   "thesis": {
+    "kind": "link",
+    "table": "ThesesTopicChanges",
+    "self": "topicChangesId",
+    "other": "thesesId",
+    "target": "Theses"
    }
   }
  },
@@ -781,13 +928,6 @@
   "fields": {
    "label": {
     "kind": "text"
-   },
-   "thesis": {
-    "kind": "link",
-    "table": "DefenseChangesTheses",
-    "self": "defenseChangesId",
-    "other": "thesesId",
-    "target": "Theses"
    },
    "oldDate": {
     "kind": "datetime"
@@ -809,6 +949,13 @@
    },
    "created": {
     "kind": "created"
+   },
+   "thesis": {
+    "kind": "link",
+    "table": "DefenseChangesTheses",
+    "self": "defenseChangesId",
+    "other": "thesesId",
+    "target": "Theses"
    }
   }
  },
@@ -817,13 +964,6 @@
   "fields": {
    "label": {
     "kind": "text"
-   },
-   "thesis": {
-    "kind": "link",
-    "table": "GraduationItemsTheses",
-    "self": "graduationItemsId",
-    "other": "thesesId",
-    "target": "Theses"
    },
    "itemKey": {
     "kind": "text"
@@ -842,6 +982,13 @@
    },
    "verifiedAt": {
     "kind": "datetime"
+   },
+   "thesis": {
+    "kind": "link",
+    "table": "GraduationItemsTheses",
+    "self": "graduationItemsId",
+    "other": "thesesId",
+    "target": "Theses"
    }
   }
  },
@@ -934,94 +1081,6 @@
    },
    "error": {
     "kind": "text"
-   },
-   "created": {
-    "kind": "created"
-   }
-  }
- },
- "ThesisCommittee": {
-  "accessor": "thesisCommittee",
-  "fields": {
-   "label": {
-    "kind": "text"
-   },
-   "thesisId": {
-    "kind": "text"
-   },
-   "professorId": {
-    "kind": "text"
-   },
-   "committeeRole": {
-    "kind": "text"
-   },
-   "position": {
-    "kind": "number"
-   },
-   "isActive": {
-    "kind": "boolean"
-   },
-   "assignedById": {
-    "kind": "text"
-   },
-   "assignedAt": {
-    "kind": "datetime"
-   },
-   "removedById": {
-    "kind": "text"
-   },
-   "removedAt": {
-    "kind": "datetime"
-   },
-   "note": {
-    "kind": "text"
-   },
-   "created": {
-    "kind": "created"
-   }
-  }
- },
- "IranDocSteps": {
-  "accessor": "iranDocSteps",
-  "fields": {
-   "label": {
-    "kind": "text"
-   },
-   "thesisId": {
-    "kind": "text"
-   },
-   "stage": {
-    "kind": "text"
-   },
-   "trackingCode": {
-    "kind": "text"
-   },
-   "doneOn": {
-    "kind": "date"
-   },
-   "similarityPercent": {
-    "kind": "number"
-   },
-   "files": {
-    "kind": "attachments"
-   },
-   "stepStatus": {
-    "kind": "text"
-   },
-   "reviewComment": {
-    "kind": "text"
-   },
-   "submittedById": {
-    "kind": "text"
-   },
-   "reviewedById": {
-    "kind": "text"
-   },
-   "reviewedAt": {
-    "kind": "datetime"
-   },
-   "isActive": {
-    "kind": "boolean"
    },
    "created": {
     "kind": "created"

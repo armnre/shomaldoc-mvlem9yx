@@ -9,6 +9,7 @@ import { Badge } from '@project/components/ui/badge';
 import { Skeleton } from '@project/components/ui/skeleton';
 import PasswordForm from '../components/PasswordForm';
 import NotifyPrefsCard from '../components/NotifyPrefsCard';
+import ProfessorProfileCard from '../components/ProfessorProfileCard';
 import { useSession } from '../lib/session';
 import { errMsg, fa, jalali, ROLE_LABELS } from '../lib/format';
 
@@ -27,6 +28,7 @@ export default function ProfilePage() {
     <div className="mx-auto max-w-5xl space-y-6">
     <PageHeader icon={UserRound} title="حساب کاربری" subtitle="مشخصات، رمز عبور، اعلان‌ها و نشست‌های فعال شما." />
     <div className="grid gap-6 lg:grid-cols-2">
+      {me.roles.includes('professor') && <ProfessorProfileCard />}
       <Card>
         <CardHeader className="border-b"><CardTitle className="flex items-center gap-3 text-base"><span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{(me.fullName || me.username).slice(0, 1)}</span>{me.fullName || me.username}</CardTitle></CardHeader>
         <CardContent className="space-y-4 pt-5 text-sm">

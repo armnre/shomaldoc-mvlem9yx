@@ -19,6 +19,9 @@ import type { default as _ListDepartmentsEp } from '../src/api/listDepartments';
 import type { default as _ListMastersProgramsEp } from '../src/api/listMastersPrograms';
 import type { default as _ListProfessorsEp } from '../src/api/listProfessors';
 import type { default as _IranDocStepsEp } from '../src/api/iranDocSteps';
+import type { default as _ProfessorProfileEp } from '../src/api/professorProfile';
+import type { default as _FormTemplatesEp } from '../src/api/formTemplates';
+import type { default as _ProposalExportEp } from '../src/api/proposalExport';
 import type { default as _ProfessorCapacitiesEp } from '../src/api/professorCapacities';
 import type { default as _ListReviewerCandidatesEp } from '../src/api/listReviewerCandidates';
 import type { default as _ListThesesEp } from '../src/api/listTheses';
@@ -139,6 +142,21 @@ type _ProfessorCapacitiesCfg = typeof _ProfessorCapacitiesEp;
 export type ProfessorCapacitiesInputType = NonNullable<_ProfessorCapacitiesCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_ProfessorCapacitiesCfg['execute']>[0]['input'];
 export type ProfessorCapacitiesOutputType = Awaited<ReturnType<_ProfessorCapacitiesCfg['execute']>>;
 export const professorCapacities = createCaller<ProfessorCapacitiesInputType, ProfessorCapacitiesOutputType>('professorCapacities');
+
+type _ProfessorProfileCfg = typeof _ProfessorProfileEp;
+export type ProfessorProfileInputType = NonNullable<_ProfessorProfileCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_ProfessorProfileCfg['execute']>[0]['input'];
+export type ProfessorProfileOutputType = Awaited<ReturnType<_ProfessorProfileCfg['execute']>>;
+export const professorProfile = createCaller<ProfessorProfileInputType, ProfessorProfileOutputType>('professorProfile');
+
+type _FormTemplatesCfg = typeof _FormTemplatesEp;
+export type FormTemplatesInputType = NonNullable<_FormTemplatesCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_FormTemplatesCfg['execute']>[0]['input'];
+export type FormTemplatesOutputType = Awaited<ReturnType<_FormTemplatesCfg['execute']>>;
+export const formTemplates = createCaller<FormTemplatesInputType, FormTemplatesOutputType>('formTemplates');
+
+type _ProposalExportCfg = typeof _ProposalExportEp;
+export type ProposalExportInputType = NonNullable<_ProposalExportCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_ProposalExportCfg['execute']>[0]['input'];
+export type ProposalExportOutputType = Awaited<ReturnType<_ProposalExportCfg['execute']>>;
+export const proposalExport = createCaller<ProposalExportInputType, ProposalExportOutputType>('proposalExport');
 
 type _ListReviewerCandidatesCfg = typeof _ListReviewerCandidatesEp;
 export type ListReviewerCandidatesInputType = NonNullable<_ListReviewerCandidatesCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_ListReviewerCandidatesCfg['execute']>[0]['input'];
@@ -305,6 +323,9 @@ export const api = {
   listProfessors,
   iranDocSteps,
   professorCapacities,
+  proposalExport,
+  formTemplates,
+  professorProfile,
   listReviewerCandidates,
   listTheses,
   login,

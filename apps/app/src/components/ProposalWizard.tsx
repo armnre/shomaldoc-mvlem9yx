@@ -10,6 +10,7 @@ import DynamicForm, { fieldErrors, type FormField } from './DynamicForm';
 import FileUploader, { type UploadedFile } from './FileUploader';
 import ProfessorSlot, { type Prof } from './ProfessorSlot';
 import ProgramPicker from './ProgramPicker';
+import ProposalExportButtons from './ProposalExportButtons';
 import { useSession } from '../lib/session';
 import { errMsg, fa } from '../lib/format';
 
@@ -135,6 +136,7 @@ export default function ProposalWizard({ d, onDone }: { d: D; onDone: () => void
             <div><dt className="text-muted-foreground">شماره دانشجویی</dt><dd className="font-semibold">{t.studentNumber || '—'}</dd></div>
             <div><dt className="text-muted-foreground">گروه آموزشی</dt><dd className="font-semibold">{t.departmentName || '—'}</dd></div>
             <div><dt className="text-muted-foreground">عنوان پایان‌نامه</dt><dd className="font-semibold">{t.titleFa}</dd></div>
+            <p className="text-xs text-muted-foreground sm:col-span-2">پروپوزال را مطابق فرمت استاندارد تکمیل کنید؛ قالب خام و سایر فرم‌های نمونه در بخش «فرم‌های نمونه» موجود است.</p>
             <p className="text-xs text-muted-foreground sm:col-span-2">این اطلاعات از پروفایل و پروندهٔ شما خوانده می‌شود؛ برای اصلاح با مدیر سامانه تماس بگیرید.</p>
           </dl>
         )}
@@ -188,6 +190,10 @@ export default function ProposalWizard({ d, onDone }: { d: D; onDone: () => void
                 ? draft.files.map((f) => <a key={f.url} href={f.url} target="_blank" rel="noreferrer" className="chip border-emerald-200 bg-emerald-50 text-emerald-700 hover:underline">{f.filename}</a>)
                 : <span className="chip border-red-200 bg-red-50 text-red-700">بارگذاری نشده — الزامی</span>}</li>
             </ul>
+            <div className="rounded-xl border bg-muted/30 p-3">
+              <div className="mb-2 text-xs text-muted-foreground">خروجی پروپوزال در قالب استاندارد دانشگاه (برای بارگذاری در ایرانداک و امضای استادان):</div>
+              <ProposalExportButtons thesisId={t.id} answers={dynamic ? draft.answers : undefined} />
+            </div>
             {allErrors.length > 0 && <ul className="list-inside list-disc rounded-md border border-destructive/40 p-3 text-destructive">{allErrors.map((e) => <li key={e}>{e}</li>)}</ul>}
           </div>
         )}

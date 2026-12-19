@@ -8,7 +8,7 @@ export default createEndpoint({
   inputSchema: z.object({ token: z.string(), departmentId: z.string().optional() }),
   outputSchema: z.object({
     professors: z.array(z.object({
-      id: z.string(), name: z.string(), rank: z.string(), facultyType: z.string(),
+      id: z.string(), name: z.string(), rank: z.string(), facultyType: z.string(), specialization: z.string(),
       capacity: z.number(), used: z.number(), pending: z.number(), remaining: z.number(),
       advisorCapacity: z.number(), advisorUsed: z.number(), advisorRemaining: z.number(),
     })),
@@ -24,7 +24,7 @@ export default createEndpoint({
       professors: records.map((r) => {
         const c = cap[r.id];
         return {
-          id: r.id, name: r.fullName ?? '', rank: r.academicRank ?? '', facultyType: r.facultyType ?? '',
+          id: r.id, name: r.fullName ?? '', rank: r.academicRank ?? '', facultyType: r.facultyType ?? '', specialization: r.specialization ?? '',
           capacity: r.baseCapacity ?? 0, used: c.used, pending: c.pending, remaining: remainingOf(r, c, 'supervisor'),
           advisorCapacity: r.advisorCapacity ?? 0, advisorUsed: c.advisorUsed, advisorRemaining: remainingOf(r, c, 'advisor'),
         };

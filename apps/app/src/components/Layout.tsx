@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
-  BarChart3, Building2, CalendarRange, ClipboardList, FileText, FolderOpen, Gauge, Inbox, LayoutDashboard, LogOut,
+  BarChart3, BookOpen, Building2, FileDown, CalendarRange, ClipboardList, FileText, FolderOpen, Gauge, Inbox, LayoutDashboard, LogOut,
   Menu, MoreHorizontal, Moon, ScrollText, Settings, SlidersHorizontal, Sun, UserRound, Users, Wallet, type LucideIcon,
 } from 'lucide-react';
 import { Button } from '@project/components/ui/button';
@@ -14,12 +14,16 @@ import { useSession } from '../lib/session';
 import { ROLE_LABELS } from '../lib/format';
 
 
+/** Role guides are published in the GitHub repository (docs/guides/pdf), not stored on the platform. */
+const GUIDE_BASE = 'https://raw.githubusercontent.com/armnre/shomaldoc-mvlem9yx/main/docs/guides/pdf';
+const GUIDES: Record<string, string> = { student: `${GUIDE_BASE}/student-guide.pdf`, professor: `${GUIDE_BASE}/professor-guide.pdf` };
+
 type Item = { to: string; label: string; icon: LucideIcon };
 const NAV: Record<string, Item[]> = {
-  student: [{ to: '/', label: 'پرونده من', icon: FileText }, { to: '/profile', label: 'حساب کاربری', icon: UserRound }],
-  professor: [{ to: '/', label: 'کارتابل', icon: Inbox }, { to: '/theses', label: 'دانشجویان من', icon: FolderOpen }],
+  student: [{ to: '/', label: 'پرونده من', icon: FileText }, { to: '/forms', label: 'فرم‌های نمونه', icon: FileDown }, { to: '/profile', label: 'حساب کاربری', icon: UserRound }],
+  professor: [{ to: '/', label: 'کارتابل', icon: Inbox }, { to: '/theses', label: 'دانشجویان من', icon: FolderOpen }, { to: '/forms', label: 'فرم‌های نمونه', icon: FileDown }, { to: '/profile', label: 'پروفایل استاد', icon: UserRound }],
   group_manager: [{ to: '/', label: 'داشبورد گروه', icon: LayoutDashboard }, { to: '/theses', label: 'پرونده‌های گروه', icon: FolderOpen }, { to: '/reports', label: 'گزارش‌ها', icon: BarChart3 }],
-  graduate_office: [{ to: '/', label: 'داشبورد', icon: LayoutDashboard }, { to: '/theses', label: 'همهٔ پرونده‌ها', icon: FolderOpen }, { to: '/terms', label: 'ترم‌ها و کنترل ترم', icon: CalendarRange }, { to: '/capacities', label: 'ظرفیت استادان', icon: Gauge }, { to: '/reports', label: 'گزارش‌ها', icon: BarChart3 }],
+  graduate_office: [{ to: '/', label: 'داشبورد', icon: LayoutDashboard }, { to: '/theses', label: 'همهٔ پرونده‌ها', icon: FolderOpen }, { to: '/terms', label: 'ترم‌ها و کنترل ترم', icon: CalendarRange }, { to: '/capacities', label: 'ظرفیت استادان', icon: Gauge }, { to: '/forms', label: 'فرم‌های نمونه', icon: FileDown }, { to: '/reports', label: 'گزارش‌ها', icon: BarChart3 }],
   reviewer: [{ to: '/', label: 'کارتابل داوری', icon: ClipboardList }],
   finance: [{ to: '/', label: 'کارتابل مالی', icon: Wallet }, { to: '/theses', label: 'پرونده‌های تمدید', icon: FolderOpen }],
   admin: [
@@ -68,6 +72,11 @@ function SidebarBody({ items, onPick }: { items: Item[]; onPick?: () => void }) 
         ) : <div className="mt-1 text-xs text-sidebar-primary">{ROLE_LABELS[role] ?? role}</div>}
       </div>
       <div className="flex-1 overflow-y-auto"><NavList items={items} onPick={onPick} /></div>
+      {GUIDES[role] && (
+        <a href={GUIDES[role]} target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-lg border border-sidebar-border px-3 py-2 text-xs text-sidebar-foreground/90 hover:bg-sidebar-accent">
+          <BookOpen className="h-4 w-4" />راهنمای {role === 'student' ? 'دانشجو' : 'استاد'} (PDF)
+        </a>
+      )}
 
     </div>
   );

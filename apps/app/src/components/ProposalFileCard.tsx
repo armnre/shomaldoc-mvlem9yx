@@ -3,6 +3,7 @@ import type { ThesisDetailOutputType } from 'zitejs/api';
 import { Card, CardContent } from '@project/components/ui/card';
 import { cn } from '@project/components/lib/utils';
 import { FileLinks } from './CaseFile';
+import ProposalExportButtons from './ProposalExportButtons';
 import { fa } from '../lib/format';
 
 const LABEL: Record<string, string> = { submitted: 'در انتظار بررسی', approved: 'تأیید شده', revision: 'نیازمند اصلاح', superseded: 'جایگزین شده' };
@@ -22,6 +23,7 @@ export default function ProposalFileCard({ d }: { d: ThesisDetailOutputType }) {
           <div className="font-bold">فایل پروپوزال {v && <span className="text-xs font-normal text-muted-foreground">· نسخهٔ {fa(v.versionNumber)} · {LABEL[v.reviewStatus] ?? v.reviewStatus}</span>}</div>
           {ok ? <FileLinks files={v!.files} /> : <p className="text-sm text-muted-foreground">هنوز فایل پروپوزال بارگذاری نشده است.</p>}
         </div>
+        {d.thesis && <ProposalExportButtons thesisId={d.thesis.id} />}
       </CardContent>
     </Card>
   );

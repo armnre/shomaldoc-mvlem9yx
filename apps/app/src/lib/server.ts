@@ -430,7 +430,8 @@ export async function getSettingsList(key: string) {
 export type FormFieldDef = { id: string; label: string; key: string; type: string; required: boolean; order: number; options: string[]; minLength: number | null; maxLength: number | null; helpText: string };
 export async function loadProposalForm() {
   const form = await zite.dynamicForms.findOne({ filters: { kind: 'proposal', isActive: true } });
-  if (!form) return { formId: null as string | null, name: '', fields: [] as FormFieldDef[] };
+  // No custom form defined by the admin → the university's standard proposal format.
+  if (!form) return { formId: null as string | null, name: 'فرم استاندارد پروپوزال', fields: (await import('./proposalFormat')).STANDARD_PROPOSAL_FIELDS };
   const { records } = await zite.formFields.findAll({ filters: { form: form.id }, limit: 200 });
   const fields = records.map((f) => ({
     id: f.id, label: f.label ?? '', key: f.fieldKey ?? f.id, type: f.fieldType ?? 'text', required: !!f.required, order: f.sortOrder ?? 0,

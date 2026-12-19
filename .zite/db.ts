@@ -197,6 +197,17 @@ export type ProfilesRecordType = {
   phone?: string;
   notifyEmail?: boolean;
   notifySms?: boolean;
+  /** "Specialization" */
+  specialization?: string;
+  researchInterests?: string;
+  education?: string;
+  bio?: string;
+  officeHours?: string;
+  website?: string;
+  scholarUrl?: string;
+  orcid?: string;
+  /** "Profile Updated At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
+  profileUpdatedAt?: string;
   /** Links to departments ("Departments"). "Department" */
   department?: string | string[];
   /** Links to programs ("Programs"). "Program" */
@@ -226,6 +237,15 @@ export type ProfilesRecordInput = {
   phone: string | null;
   notifyEmail: string | boolean | null;
   notifySms: string | boolean | null;
+  specialization: string | null;
+  researchInterests: string | null;
+  education: string | null;
+  bio: string | null;
+  officeHours: string | null;
+  website: string | null;
+  scholarUrl: string | null;
+  orcid: string | null;
+  profileUpdatedAt: string | Date | null;
   department: string | string[] | null;
   program: string | string[] | null;
 };
@@ -548,6 +568,35 @@ export type IranDocStepsRecordInput = {
   reviewedById: string | null;
   reviewedAt: string | Date | null;
   isActive: string | boolean | null;
+};
+
+/** A record in the "Form Templates" table, as it is read back. */
+export type FormTemplatesRecordType = {
+  id: string;
+  /** Primary field. "Title" */
+  title?: string;
+  stage?: "topic" | "proposal" | "irandoc" | "defense" | "graduation" | "general" | string;
+  audience?: "student" | "professor" | "all" | string;
+  description?: string;
+  files?: ZiteAttachment[];
+  /** "Sort Order". 0 decimal places, format: local (e.g. 1,000,000.50) */
+  sortOrder?: number;
+  isActive?: boolean;
+  createdById?: string;
+  /** Read-only. "Created". Auto-set when record was created (ISO 8601) */
+  created?: string;
+};
+
+/** What you may write when creating or updating a record in the "Form Templates" table. */
+export type FormTemplatesRecordInput = {
+  title: string | null;
+  stage: "topic" | "proposal" | "irandoc" | "defense" | "graduation" | "general" | string | null;
+  audience: "student" | "professor" | "all" | string | null;
+  description: string | null;
+  files: ZiteAttachmentInput[] | ZiteAttachmentInput | null;
+  sortOrder: string | number | null;
+  isActive: string | boolean | null;
+  createdById: string | null;
 };
 
 /** A record in the "Extensions" table, as it is read back. */
@@ -965,6 +1014,7 @@ export interface ZiteAuthUser {
 export const zite = {
   thesisCommittee: createTableClient<ThesisCommitteeRecordType, ThesisCommitteeRecordInput>('ThesisCommittee'), // "Thesis Committee"
   iranDocSteps: createTableClient<IranDocStepsRecordType, IranDocStepsRecordInput>('IranDocSteps'), // "IranDoc Steps"
+  formTemplates: createTableClient<FormTemplatesRecordType, FormTemplatesRecordInput>('FormTemplates'), // "Form Templates"
   departments: createTableClient<DepartmentsRecordType, DepartmentsRecordInput>('Departments'), // "Departments"
   profiles: createTableClient<ProfilesRecordType, ProfilesRecordInput>('Profiles'), // "Profiles"
   theses: createTableClient<ThesesRecordType, ThesesRecordInput>('Theses'), // "Theses"
