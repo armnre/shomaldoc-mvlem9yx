@@ -4,6 +4,7 @@ import { zite, type ThesesRecordInput } from 'zitejs/db';
 import { ZitePdf } from 'zitejs/pdf';
 import { LOGO_DATA_URI } from '../lib/logoData';
 import { getSettingsList } from '../lib/server';
+import { requireStep, reviewStep } from '../lib/irandocSteps';
 import {
   ACTIONS, allowedActions, audit, bad, chainSetting, first, forbidden, intSetting, parseChain,
   remainingCapacity, requireAuth, reviewActiveVersion, profileNames, notifyT, newVersion, fdate, has, type ActionKey,
@@ -174,6 +175,11 @@ export default createEndpoint({
       case 'literature_revision': {
         role = 'supervisor';
         const ok = input.action === 'literature_approve';
+        if (ok) {
+          // IranDoc step 1 is approved together with the literature review.
+          const step = await requireStep(t, 'literature');
+          if (step.stepStatus !== 'approved') await reviewStep(step.id, true, p.id, comment || null);
+        }
         await reviewActiveVersion(t.id, 'literature', ok ? 'supervisor_approved' : 'revision', comment);
         to = ok ? 'GROUP_REVIEW' : 'LITERATURE_REVISION';
         if (ok) await notifyT((await groupManagersOf(t)).map((g) => g.id), 'generic', { subject: `پیشینهٔ پرونده ${t.thesisCode ?? ''} منتظر بررسی مدیر گروه`, body: `پیشینهٔ تحقیق «${t.titleFa ?? ''}» توسط استاد راهنما تأیید شد و برای تصویب موضوع و پیشینه به شما ارجاع شد.` }, t.id);
@@ -286,12 +292,17 @@ export default createEndpoint({
       case 'plagiarism_pass':
       case 'plagiarism_fail': {
         role = 'graduate_office';
-        if (input.similarity == null) bad('درصد همانندجویی را وارد کنید.');
-        if (!input.files?.length) bad('گزارش همانندجویی را پیوست کنید.');
+        // IranDoc step 2: the student's TIK report is the basis of this decision.
+        const tik = await requireStep(t, 'similarity');
+        const similarity = input.similarity ?? tik.similarityPercent;
+        const report = input.files?.length ? input.files : (tik.files ?? []).map((f) => ({ url: f.url, filename: f.filename }));
+        if (similarity == null) bad('درصد همانندجویی را وارد کنید.');
+        if (!report.length) bad('گزارش همانندجویی را پیوست کنید.');
         const max = await intSetting('maxSimilarityPercent');
-        if (input.action === 'plagiarism_pass' && input.similarity > max) bad(`درصد همانندی (${input.similarity}) بیش از حد مجاز (${max}) است.`);
-        upd.similarityPercent = input.similarity;
-        upd.plagiarismReport = input.files;
+        if (input.action === 'plagiarism_pass' && similarity > max) bad(`درصد همانندی (${similarity}) بیش از حد مجاز (${max}) است.`);
+        if (tik.stepStatus === 'submitted' || input.action === 'plagiarism_fail') await reviewStep(tik.id, input.action === 'plagiarism_pass', p.id, comment || null);
+        upd.similarityPercent = similarity;
+        upd.plagiarismReport = report;
         to = input.action === 'plagiarism_pass' ? 'REVIEWER_ASSIGNMENT' : 'FINAL_REVISION';
         break;
       }
@@ -371,6 +382,8 @@ export default createEndpoint({
       }
       case 'start_graduation': {
         role = 'graduate_office';
+        // IranDoc step 3: the final thesis must be registered in IranDoc before graduation.
+        await requireStep(t, 'registration', true);
         const items = (await getSettingsList('graduationChecklist'));
         const { records: existing } = await zite.graduationItems.findAll({ filters: { thesis: t.id }, limit: 100 });
         const missing = items.filter((k) => !existing.some((e) => e.itemKey === k));

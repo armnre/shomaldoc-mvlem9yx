@@ -18,6 +18,7 @@ import type { default as _GraduationItemsEp } from '../src/api/graduationItems';
 import type { default as _ListDepartmentsEp } from '../src/api/listDepartments';
 import type { default as _ListMastersProgramsEp } from '../src/api/listMastersPrograms';
 import type { default as _ListProfessorsEp } from '../src/api/listProfessors';
+import type { default as _IranDocStepsEp } from '../src/api/iranDocSteps';
 import type { default as _ProfessorCapacitiesEp } from '../src/api/professorCapacities';
 import type { default as _ListReviewerCandidatesEp } from '../src/api/listReviewerCandidates';
 import type { default as _ListThesesEp } from '../src/api/listTheses';
@@ -128,6 +129,11 @@ type _ListProfessorsCfg = typeof _ListProfessorsEp;
 export type ListProfessorsInputType = NonNullable<_ListProfessorsCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_ListProfessorsCfg['execute']>[0]['input'];
 export type ListProfessorsOutputType = Awaited<ReturnType<_ListProfessorsCfg['execute']>>;
 export const listProfessors = createCaller<ListProfessorsInputType, ListProfessorsOutputType>('listProfessors');
+
+type _IranDocStepsCfg = typeof _IranDocStepsEp;
+export type IranDocStepsInputType = NonNullable<_IranDocStepsCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_IranDocStepsCfg['execute']>[0]['input'];
+export type IranDocStepsOutputType = Awaited<ReturnType<_IranDocStepsCfg['execute']>>;
+export const iranDocSteps = createCaller<IranDocStepsInputType, IranDocStepsOutputType>('iranDocSteps');
 
 type _ProfessorCapacitiesCfg = typeof _ProfessorCapacitiesEp;
 export type ProfessorCapacitiesInputType = NonNullable<_ProfessorCapacitiesCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_ProfessorCapacitiesCfg['execute']>[0]['input'];
@@ -297,6 +303,7 @@ export const api = {
   listDepartments,
   listMastersPrograms,
   listProfessors,
+  iranDocSteps,
   professorCapacities,
   listReviewerCandidates,
   listTheses,

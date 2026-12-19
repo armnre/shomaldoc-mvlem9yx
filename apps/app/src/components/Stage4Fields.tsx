@@ -21,7 +21,7 @@ export const EMPTY_STAGE4: Stage4Values = { similarity: '', reviewers: [], defen
 
 export function stage4Valid(action: string, v: Stage4Values) {
   const num = (s: string, max: number) => s.trim() !== '' && Number(s) >= 0 && Number(s) <= max;
-  if (action.startsWith('plagiarism_')) return num(v.similarity, 100);
+  if (action.startsWith('plagiarism_')) return v.similarity === '' || num(v.similarity, 100);
   if (action === 'assign_reviewers') return v.reviewers.length > 0;
   if (action === 'schedule_defense' || action === 'reschedule_defense') return !!v.defenseDate && v.defenseLocation.trim().length > 1;
   if (action === 'record_defense') return num(v.score, 20);
@@ -32,9 +32,9 @@ export default function Stage4Fields({ action, thesisId, v, set }: { action: str
   if (action.startsWith('plagiarism_'))
     return (
       <div className="space-y-2">
-        <Label htmlFor="sim">درصد همانندی گزارش‌شده</Label>
+        <Label htmlFor="sim">درصد همانندی (اختیاری)</Label>
         <Input id="sim" type="number" min={0} max={100} step="0.1" dir="ltr" value={v.similarity} onChange={(e) => set({ ...v, similarity: e.target.value })} />
-        <p className="text-xs text-muted-foreground">پیوست فایل گزارش همانندجویی الزامی است.</p>
+        <p className="text-xs text-muted-foreground">خالی بگذارید تا درصد و گزارش ثبت‌شده توسط دانشجو در سامانهٔ تیک استفاده شود.</p>
       </div>
     );
   if (action === 'assign_reviewers') return <ReviewerPicker thesisId={thesisId} v={v} set={set} />;

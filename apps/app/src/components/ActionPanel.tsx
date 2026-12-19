@@ -28,7 +28,7 @@ const HINTS: Partial<Record<Action, string>> = {
   commission_approve: 'نتیجه و صورتجلسهٔ کمیسیون موارد خاص را ثبت کنید. پس از موافقت، درخواست تمدید وارد زنجیرهٔ تأیید می‌شود.',
   commission_reject: 'با مخالفت کمیسیون، پرونده رد می‌شود.',
   final_approve: 'با تأیید، نسخهٔ نهایی برای همانندجویی به تحصیلات تکمیلی ارسال می‌شود.',
-  plagiarism_pass: 'درصد همانندی و فایل گزارش را ثبت کنید. در صورت مجاز بودن، پرونده برای تعیین داوران به گروه ارجاع می‌شود.',
+  plagiarism_pass: 'گزارش همانندجویی سامانهٔ تیک که دانشجو در بخش «مراحل ایرانداک» ثبت کرده مبنای تصمیم است؛ اگر درصد یا فایل را خالی بگذارید همان مقدار ثبت‌شده استفاده می‌شود. در صورت مجاز بودن، پرونده برای تعیین داوران به گروه ارجاع می‌شود.',
   plagiarism_fail: 'پرونده برای اصلاح نسخهٔ نهایی به دانشجو برمی‌گردد.',
   assign_reviewers: 'داوران انتخاب‌شده از طریق اعلان مطلع می‌شوند و نظر داوری خود را در سامانه ثبت می‌کنند.',
   cancel: 'لغو پرونده غیرقابل بازگشت است و ظرفیت استاد آزاد می‌شود.',
@@ -59,7 +59,7 @@ export default function ActionPanel(props: { thesisId: string; departmentId: str
   if (!props.actions.length) return null;
   const start = (a: Action) => { setOpen(a); setComment(''); setReason(''); setTarget(''); setFiles([]); setS4(EMPTY_STAGE4); };
   const finalComment = open === 'supervisor_reject' && reason && reason !== 'other' ? `${reason}${comment ? ` — ${comment}` : ''}` : comment;
-  const valid = open && (!NEEDS_COMMENT.includes(open) || finalComment.trim().length >= 3) && (!NEEDS_PROF.includes(open) || target) && stage4Valid(open, s4) && (!open.startsWith('plagiarism_') || files.length > 0);
+  const valid = open && (!NEEDS_COMMENT.includes(open) || finalComment.trim().length >= 3) && (!NEEDS_PROF.includes(open) || target) && stage4Valid(open, s4);
 
   const submit = async () => {
     if (!open) return;

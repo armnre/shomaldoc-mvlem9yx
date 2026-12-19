@@ -676,3 +676,38 @@ CREATE INDEX IF NOT EXISTS "Profiles_username_idx" ON "Profiles"("username");
 CREATE INDEX IF NOT EXISTS "Sessions_tokenHash_idx" ON "Sessions"("tokenHash");
 CREATE INDEX IF NOT EXISTS "Notifications_profileId_idx" ON "Notifications"("profileId");
 CREATE INDEX IF NOT EXISTS "Reviews_reviewerId_idx" ON "Reviews"("reviewerId");
+
+CREATE TABLE IF NOT EXISTS "IranDocSteps" (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  "label" text,
+  "thesisId" text,
+  "stage" text,
+  "trackingCode" text,
+  "doneOn" date,
+  "similarityPercent" double precision,
+  "files" jsonb,
+  "stepStatus" text,
+  "reviewComment" text,
+  "submittedById" text,
+  "reviewedById" text,
+  "reviewedAt" timestamptz,
+  "isActive" boolean,
+  "created" timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE "IranDocSteps" ADD COLUMN IF NOT EXISTS "label" text;
+ALTER TABLE "IranDocSteps" ADD COLUMN IF NOT EXISTS "thesisId" text;
+ALTER TABLE "IranDocSteps" ADD COLUMN IF NOT EXISTS "stage" text;
+ALTER TABLE "IranDocSteps" ADD COLUMN IF NOT EXISTS "trackingCode" text;
+ALTER TABLE "IranDocSteps" ADD COLUMN IF NOT EXISTS "doneOn" date;
+ALTER TABLE "IranDocSteps" ADD COLUMN IF NOT EXISTS "similarityPercent" double precision;
+ALTER TABLE "IranDocSteps" ADD COLUMN IF NOT EXISTS "files" jsonb;
+ALTER TABLE "IranDocSteps" ADD COLUMN IF NOT EXISTS "stepStatus" text;
+ALTER TABLE "IranDocSteps" ADD COLUMN IF NOT EXISTS "reviewComment" text;
+ALTER TABLE "IranDocSteps" ADD COLUMN IF NOT EXISTS "submittedById" text;
+ALTER TABLE "IranDocSteps" ADD COLUMN IF NOT EXISTS "reviewedById" text;
+ALTER TABLE "IranDocSteps" ADD COLUMN IF NOT EXISTS "reviewedAt" timestamptz;
+ALTER TABLE "IranDocSteps" ADD COLUMN IF NOT EXISTS "isActive" boolean;
+ALTER TABLE "IranDocSteps" ADD COLUMN IF NOT EXISTS "created" timestamptz NOT NULL DEFAULT now();
+CREATE INDEX IF NOT EXISTS "IranDocSteps_thesis_idx" ON "IranDocSteps" ("thesisId", "stage");

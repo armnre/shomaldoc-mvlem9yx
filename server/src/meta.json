@@ -980,5 +980,52 @@
     "kind": "created"
    }
   }
+ },
+ "IranDocSteps": {
+  "accessor": "iranDocSteps",
+  "fields": {
+   "label": {
+    "kind": "text"
+   },
+   "thesisId": {
+    "kind": "text"
+   },
+   "stage": {
+    "kind": "text"
+   },
+   "trackingCode": {
+    "kind": "text"
+   },
+   "doneOn": {
+    "kind": "date"
+   },
+   "similarityPercent": {
+    "kind": "number"
+   },
+   "files": {
+    "kind": "attachments"
+   },
+   "stepStatus": {
+    "kind": "text"
+   },
+   "reviewComment": {
+    "kind": "text"
+   },
+   "submittedById": {
+    "kind": "text"
+   },
+   "reviewedById": {
+    "kind": "text"
+   },
+   "reviewedAt": {
+    "kind": "datetime"
+   },
+   "isActive": {
+    "kind": "boolean"
+   },
+   "created": {
+    "kind": "created"
+   }
+  }
  }
 }

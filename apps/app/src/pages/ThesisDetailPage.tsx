@@ -8,6 +8,7 @@ import { Skeleton } from '@project/components/ui/skeleton';
 import { Card, CardContent, CardHeader, CardTitle } from '@project/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@project/components/ui/tabs';
 import ApprovalDateCard from '../components/ApprovalDateCard';
+import IranDocSteps from '../components/IranDocSteps';
 import ProposalFileCard from '../components/ProposalFileCard';
 import { CaseHeader, CaseInfo, ProcessCards, Timeline, Versions } from '../components/CaseFile';
 import ActionPanel from '../components/ActionPanel';
@@ -65,6 +66,7 @@ function Overview({ d, load }: { d: D; load: () => void }) {
         </div>
         <div className="space-y-4 sm:space-y-5">
           <CommitteeCard d={d} />
+          <IranDocSteps thesisId={t.id} onChange={load} />
           <ApprovalDateCard t={t} canEdit={d.canSetApprovalDate} onDone={load} />
         </div>
       </div>

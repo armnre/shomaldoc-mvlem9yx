@@ -552,7 +552,7 @@ export async function groupManagersOf(t: ThesesRecordType) {
   const { records } = await zite.profiles.findAll({ filters: { department: dep }, limit: 500 });
   return records.filter((r) => r.roles?.includes('group_manager') && !r.disabled);
 }
-async function roleHolders(role: Role) {
+export async function roleHolders(role: Role) {
   const { records } = await zite.profiles.findAll({ limit: 2000 });
   return records.filter((r) => !r.disabled && r.roles?.includes(role));
 }

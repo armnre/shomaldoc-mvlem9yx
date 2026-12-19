@@ -12,6 +12,7 @@ import { CaseInfo, ProcessCards, Timeline, Versions } from '../../components/Cas
 import TopicForm from './TopicForm';
 import ProgramPicker from '../../components/ProgramPicker';
 import ApprovalDateCard from '../../components/ApprovalDateCard';
+import IranDocSteps from '../../components/IranDocSteps';
 import StudentJourney from '../../components/StudentJourney';
 import StudentHero from '../../components/StudentHero';
 import { Section } from '../../components/PageHeader';
@@ -94,6 +95,7 @@ export default function StudentHome() {
           <DocumentSubmit kind="topic" lastComment={active('topic')?.reviewComment} onDone={load} />
         </div>
       )}
+      {t && ['LITERATURE_REVIEW', 'LITERATURE_REVISION', 'LITERATURE_SUPERVISOR_REVIEW', 'FINAL_SUPERVISOR_REVIEW', 'FINAL_REVISION', 'PLAGIARISM_CHECK', 'DEFENDED', 'THESIS_COMPLETED'].includes(s) && <IranDocSteps thesisId={t.id} onChange={load} />}
       {['LITERATURE_REVIEW', 'LITERATURE_REVISION'].includes(s) && <DocumentSubmit kind="literature" lastComment={active('literature')?.reviewComment} onDone={load} />}
       {['PROPOSAL_DRAFT', 'PROPOSAL_REVISION'].includes(s) && t && <ProposalWizard d={d} onDone={load} />}
       {s === 'IRANDOC_PENDING' && <IranDocForm lastComment={lastIranDoc?.reviewStatus === 'rejected' ? lastIranDoc.reviewComment : undefined} onDone={load} />}
@@ -121,6 +123,9 @@ export default function StudentHome() {
               <ProposalFileCard d={d} />
               {t.proposalApprovedAt && <ApprovalDateCard t={t} canEdit={false} onDone={load} />}
               {d.canSetProgram && !['PROPOSAL_DRAFT', 'PROPOSAL_REVISION'].includes(s) && <ProgramPicker thesisId={t.id} initial={{ programId: t.programId, faculty: t.programFaculty, major: t.programMajor }} onDone={load} />}
+              </Section>
+              <Section title="ایرانداک">
+              <IranDocSteps thesisId={t.id} onChange={load} />
               </Section>
               <Section title="دفاع و فرآیندها">
               <DefenseCard d={d} />

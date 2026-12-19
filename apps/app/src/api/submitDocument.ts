@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { requireStep } from '../lib/irandocSteps';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
 import { applyCommittee, assertEditable, audit, bad, chainSetting, findStudentThesis, first, forbidden, loadProposalForm, newVersion, requireAuth, validateAnswers, validateCommittee, withThesisLock } from '../lib/server';
@@ -32,6 +33,8 @@ export default createEndpoint({
     const rule = RULES[input.kind];
     if (!(rule.from as readonly string[]).includes(t.status ?? '')) forbidden('در وضعیت فعلی پرونده این ارسال مجاز نیست.');
     assertEditable(t);
+    // IranDoc step 1: the research-background certificate must be filed with the literature review.
+    if (input.kind === 'literature') await requireStep(t, 'literature');
     if (input.kind === 'proposal') {
       // Both literature approvals (supervisor, then group manager) are required before a proposal can be filed.
       const lit = await zite.documentVersions.findOne({ filters: { thesis: t.id, kind: 'literature', isActive: true } });

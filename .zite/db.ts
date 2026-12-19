@@ -509,6 +509,47 @@ export type IranDocRecordsRecordInput = {
   thesis: string | string[] | null;
 };
 
+/** A record in the "IranDoc Steps" table, as it is read back. */
+export type IranDocStepsRecordType = {
+  id: string;
+  /** Primary field. "Label" */
+  label?: string;
+  thesisId?: string;
+  stage?: "literature" | "similarity" | "registration" | string;
+  trackingCode?: string;
+  /** "Done On". Date-only field (YYYY-MM-DD string), null when unset, display as "local" format */
+  doneOn?: string;
+  /** "Similarity Percent". 0 decimal places, format: local (e.g. 1,000,000.50) */
+  similarityPercent?: number;
+  files?: ZiteAttachment[];
+  stepStatus?: "submitted" | "approved" | "rejected" | string;
+  reviewComment?: string;
+  submittedById?: string;
+  reviewedById?: string;
+  /** "Reviewed At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
+  reviewedAt?: string;
+  isActive?: boolean;
+  /** Read-only. "Created". Auto-set when record was created (ISO 8601) */
+  created?: string;
+};
+
+/** What you may write when creating or updating a record in the "IranDoc Steps" table. */
+export type IranDocStepsRecordInput = {
+  label: string | null;
+  thesisId: string | null;
+  stage: "literature" | "similarity" | "registration" | string | null;
+  trackingCode: string | null;
+  doneOn: string | Date | null;
+  similarityPercent: string | number | null;
+  files: ZiteAttachmentInput[] | ZiteAttachmentInput | null;
+  stepStatus: "submitted" | "approved" | "rejected" | string | null;
+  reviewComment: string | null;
+  submittedById: string | null;
+  reviewedById: string | null;
+  reviewedAt: string | Date | null;
+  isActive: string | boolean | null;
+};
+
 /** A record in the "Extensions" table, as it is read back. */
 export type ExtensionsRecordType = {
   id: string;
@@ -923,6 +964,7 @@ export interface ZiteAuthUser {
 
 export const zite = {
   thesisCommittee: createTableClient<ThesisCommitteeRecordType, ThesisCommitteeRecordInput>('ThesisCommittee'), // "Thesis Committee"
+  iranDocSteps: createTableClient<IranDocStepsRecordType, IranDocStepsRecordInput>('IranDocSteps'), // "IranDoc Steps"
   departments: createTableClient<DepartmentsRecordType, DepartmentsRecordInput>('Departments'), // "Departments"
   profiles: createTableClient<ProfilesRecordType, ProfilesRecordInput>('Profiles'), // "Profiles"
   theses: createTableClient<ThesesRecordType, ThesesRecordInput>('Theses'), // "Theses"
