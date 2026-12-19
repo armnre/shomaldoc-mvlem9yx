@@ -7,7 +7,7 @@ import { getSettingsList } from '../lib/server';
 import { requireStep, reviewStep } from '../lib/irandocSteps';
 import {
   ACTIONS, allowedActions, audit, bad, chainSetting, first, forbidden, intSetting, parseChain,
-  remainingCapacity, requireAuth, reviewActiveVersion, profileNames, notifyT, newVersion, fdate, has, type ActionKey,
+  remainingCapacity, requireAuth, reviewActiveVersion, profileNames, notifyT, newVersion, fdate, has, roleHolders, type ActionKey,
   withThesisLock, activeCommittee, validateCommittee, applyCommittee, groupManagersOf,
 } from '../lib/server';
 
@@ -176,9 +176,12 @@ export default createEndpoint({
         role = 'supervisor';
         const ok = input.action === 'literature_approve';
         if (ok) {
-          // IranDoc step 1 is approved together with the literature review.
+          // IranDoc step 1: the supervisor's approval is level 1; the graduate office gives the final approval.
           const step = await requireStep(t, 'literature');
-          if (step.stepStatus !== 'approved') await reviewStep(step.id, true, p.id, comment || null);
+          if (step.stepStatus === 'submitted') {
+            await reviewStep(step.id, true, p.id, comment || null, 'supervisor_approved');
+            await notifyT((await roleHolders('graduate_office')).map((x) => x.id), 'generic', { subject: `گواهی پیشینهٔ پژوهش پرونده ${t.thesisCode ?? ''} منتظر تأیید`, body: `استاد راهنما گواهی پیشینهٔ پژوهش (ایرانداک) «${t.titleFa ?? ''}» را تأیید کرد؛ تأیید نهایی با تحصیلات تکمیلی است.` }, t.id);
+          }
         }
         await reviewActiveVersion(t.id, 'literature', ok ? 'supervisor_approved' : 'revision', comment);
         to = ok ? 'GROUP_REVIEW' : 'LITERATURE_REVISION';
@@ -192,6 +195,8 @@ export default createEndpoint({
         const v = await zite.documentVersions.findOne({ filters: { thesis: t.id, kind: 'literature', isActive: true } });
         if (!v || v.reviewStatus !== 'supervisor_approved') bad('پیشینهٔ فعلی هنوز توسط استاد راهنما تأیید نشده است.');
         const ok = input.action === 'literature_gm_approve';
+        // The proposal stage opens only after the graduate office's final approval of the IranDoc research-background step.
+        if (ok) await requireStep(t, 'literature', true);
         await reviewActiveVersion(t.id, 'literature', ok ? 'approved' : 'revision', comment);
         to = ok ? 'PROPOSAL_DRAFT' : 'LITERATURE_REVISION';
         break;

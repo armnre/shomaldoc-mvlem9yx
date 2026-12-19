@@ -19,6 +19,7 @@ type Step = IranDocStepsOutputType['steps'][number];
 const STATUS: Record<string, { label: string; icon: typeof Circle; cls: string }> = {
   pending: { label: 'انجام نشده', icon: Circle, cls: 'text-muted-foreground' },
   submitted: { label: 'در انتظار بررسی', icon: Clock, cls: 'text-amber-600' },
+  supervisor_approved: { label: 'تأیید استاد راهنما — در انتظار تحصیلات تکمیلی', icon: Clock, cls: 'text-sky-600' },
   approved: { label: 'تأیید شد', icon: CheckCircle2, cls: 'text-emerald-600' },
   rejected: { label: 'نیاز به اصلاح', icon: XCircle, cls: 'text-destructive' },
 };

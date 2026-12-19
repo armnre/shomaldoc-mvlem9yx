@@ -35,8 +35,15 @@ export default createEndpoint({
     if (!(await canView(p, t))) forbidden('دسترسی به این پرونده مجاز نیست.');
     const isOwner = t.studentId === p.id;
     const canSubmit = (s: IranDocStage) => isOwner && !t.isLocked && STAGE_CONFIG[s].submitStatuses.includes(t.status ?? '');
-    const canReviewAs = (s: IranDocStage) =>
-      !t.isLocked && (has(p, 'graduate_office') || has(p, 'admin') || (STAGE_CONFIG[s].reviewer === 'supervisor' && t.supervisorId === p.id));
+    const isGO = has(p, 'graduate_office') || has(p, 'admin');
+    const isSup = t.supervisorId === p.id;
+    // Who may review depends on where the step is: two-level steps go supervisor → graduate office.
+    const canReviewAs = (s: IranDocStage, status: string) => {
+      if (t.isLocked) return false;
+      const cfg = STAGE_CONFIG[s];
+      if (cfg.twoLevel) return (status === 'submitted' && (isSup || has(p, 'admin'))) || (status === 'supervisor_approved' && isGO);
+      return status === 'submitted' && (isGO || (cfg.reviewer === 'supervisor' && isSup));
+    };
     const vars = { code: t.thesisCode ?? '', title: t.titleFa ?? '' };
 
     if (input.op !== 'list') {
@@ -53,6 +60,7 @@ export default createEndpoint({
         if (!input.files?.length) bad(`بارگذاری «${cfg.fileLabel}» الزامی است.`);
         const prev = await activeStep(t.id, stage);
         if (prev?.stepStatus === 'approved') bad('این مرحله قبلاً تأیید شده است.');
+        if (prev?.stepStatus === 'supervisor_approved') bad('این مرحله توسط استاد راهنما تأیید شده و در انتظار تأیید تحصیلات تکمیلی است.');
         const { records: old } = await zite.iranDocSteps.findAll({ filters: { thesisId: t.id, stage, isActive: true }, limit: 20 });
         for (const r of old) await zite.iranDocSteps.update({ id: r.id, record: { isActive: false } });
         await zite.iranDocSteps.create({
@@ -66,17 +74,19 @@ export default createEndpoint({
         const to = cfg.reviewer === 'supervisor' ? [t.supervisorId ?? ''] : (await roleHolders('graduate_office')).map((x) => x.id);
         await notifyT(to.filter(Boolean), 'generic', { subject: `${cfg.label} — پرونده ${vars.code}`, body: `دانشجو اطلاعات مرحلهٔ «${cfg.label}» را برای پرونده «${vars.title}» ثبت کرد و منتظر بررسی است.` }, t.id);
       } else {
-        if (!canReviewAs(stage)) forbidden('بررسی این مرحله برای شما مجاز نیست.');
         const cur = await activeStep(t.id, stage);
-        if (!cur || cur.stepStatus !== 'submitted') bad('موردی برای بررسی در این مرحله وجود ندارد.');
+        if (!cur || !['submitted', 'supervisor_approved'].includes(cur.stepStatus ?? '')) bad('موردی برای بررسی در این مرحله وجود ندارد.');
+        if (!canReviewAs(stage, cur.stepStatus ?? '')) forbidden(cur.stepStatus === 'submitted' && cfg.twoLevel ? 'این مرحله ابتدا باید توسط استاد راهنما بررسی شود.' : 'بررسی این مرحله برای شما مجاز نیست.');
         const ok = input.op === 'approve';
         if (!ok && (input.comment?.trim().length ?? 0) < 3) bad('علت رد را بنویسید.');
-        await reviewStep(cur.id, ok, p.id, input.comment);
-        const role = has(p, 'graduate_office') ? 'graduate_office' : has(p, 'admin') ? 'admin' : 'supervisor';
-        await audit({ action: `${ok ? 'تأیید' : 'رد'} ${cfg.label}`, actor: p.id, role, thesisId: t.id, comment: input.comment });
+        const firstLevel = ok && !!cfg.twoLevel && cur.stepStatus === 'submitted';
+        await reviewStep(cur.id, ok, p.id, input.comment, firstLevel ? 'supervisor_approved' : undefined);
+        const role = firstLevel ? 'supervisor' : has(p, 'graduate_office') ? 'graduate_office' : has(p, 'admin') ? 'admin' : 'supervisor';
+        await audit({ action: `${ok ? (firstLevel ? 'تأیید استاد راهنما —' : 'تأیید') : 'رد'} ${cfg.label}`, actor: p.id, role, thesisId: t.id, comment: input.comment });
+        if (firstLevel) await notifyT((await roleHolders('graduate_office')).map((x) => x.id), 'generic', { subject: `${cfg.label} — پرونده ${vars.code} منتظر تأیید تحصیلات تکمیلی`, body: `استاد راهنما مرحلهٔ «${cfg.label}» پرونده «${vars.title}» را تأیید کرد؛ تأیید نهایی با تحصیلات تکمیلی است.` }, t.id);
         await notifyT([t.studentId ?? ''], 'generic', {
-          subject: `${cfg.label} — ${ok ? 'تأیید شد' : 'نیاز به اصلاح'}`,
-          body: ok ? `مرحلهٔ «${cfg.label}» پرونده «${vars.title}» تأیید شد.` : `مرحلهٔ «${cfg.label}» رد شد: ${input.comment}. لطفاً اطلاعات اصلاح‌شده را دوباره ثبت کنید.`,
+          subject: `${cfg.label} — ${ok ? (firstLevel ? 'تأیید استاد راهنما' : 'تأیید شد') : 'نیاز به اصلاح'}`,
+          body: firstLevel ? `مرحلهٔ «${cfg.label}» توسط استاد راهنما تأیید شد و در انتظار تأیید نهایی تحصیلات تکمیلی است.` : ok ? `مرحلهٔ «${cfg.label}» پرونده «${vars.title}» تأیید شد.` : `مرحلهٔ «${cfg.label}» رد شد: ${input.comment}. لطفاً اطلاعات اصلاح‌شده را دوباره ثبت کنید.`,
         }, t.id);
       }
     }
@@ -91,10 +101,10 @@ export default createEndpoint({
         const status = cur?.stepStatus ?? 'pending';
         return {
           stage, label: cfg.label, fileLabel: cfg.fileLabel, needsPercent: cfg.needsPercent,
-          reviewerLabel: cfg.reviewer === 'supervisor' ? 'استاد راهنما' : 'تحصیلات تکمیلی',
+          reviewerLabel: cfg.twoLevel ? 'استاد راهنما، سپس تحصیلات تکمیلی' : cfg.reviewer === 'supervisor' ? 'استاد راهنما' : 'تحصیلات تکمیلی',
           status, trackingCode: cur?.trackingCode ?? '', doneOn: cur?.doneOn ?? '', similarityPercent: cur?.similarityPercent ?? null,
           files: files(cur?.files), reviewComment: cur?.reviewComment ?? '', reviewedBy: names[cur?.reviewedById ?? ''] ?? '', reviewedAt: cur?.reviewedAt ?? '',
-          attempts: all.length, canSubmit: canSubmit(stage) && status !== 'approved', canReview: canReviewAs(stage) && status === 'submitted',
+          attempts: all.length, canSubmit: canSubmit(stage) && !['approved', 'supervisor_approved'].includes(status), canReview: canReviewAs(stage, status),
         };
       }),
     };

@@ -10,11 +10,13 @@ export const IRANDOC_STAGES: IranDocStage[] = ['literature', 'similarity', 'regi
 
 export const STAGE_CONFIG: Record<IranDocStage, {
   label: string; submitStatuses: string[]; reviewer: 'supervisor' | 'graduate_office'; needsPercent: boolean; fileLabel: string;
+  /** Two-level review: the supervisor approves first (→ supervisor_approved), then the graduate office gives final approval. */
+  twoLevel?: boolean;
 }> = {
   literature: {
     label: 'گواهی پیشینهٔ پژوهش (ایرانداک)',
     submitStatuses: ['LITERATURE_REVIEW', 'LITERATURE_REVISION', 'LITERATURE_SUPERVISOR_REVIEW'],
-    reviewer: 'supervisor', needsPercent: false, fileLabel: 'گواهی/گزارش پیشینهٔ پژوهش',
+    reviewer: 'supervisor', needsPercent: false, fileLabel: 'گواهی/گزارش پیشینهٔ پژوهش', twoLevel: true,
   },
   similarity: {
     label: 'همانندجویی در سامانهٔ تیک',
@@ -36,17 +38,17 @@ export async function activeStep(thesisId: string, stage: IranDocStage): Promise
 /** Throws unless the thesis has this IranDoc step submitted (or approved, when `approvedOnly`). */
 export async function requireStep(t: ThesesRecordType, stage: IranDocStage, approvedOnly = false) {
   const s = await activeStep(t.id, stage);
-  const ok = s && (s.stepStatus === 'approved' || (!approvedOnly && s.stepStatus === 'submitted'));
+  const ok = s && (s.stepStatus === 'approved' || (!approvedOnly && (s.stepStatus === 'submitted' || s.stepStatus === 'supervisor_approved')));
   if (!ok) {
     const what = STAGE_CONFIG[stage].label;
-    bad(approvedOnly ? `مرحلهٔ «${what}» هنوز تأیید نشده است.` : `ابتدا اطلاعات مرحلهٔ «${what}» باید توسط دانشجو ثبت شود.`);
+    bad(approvedOnly ? `مرحلهٔ «${what}» هنوز تأیید ${STAGE_CONFIG[stage].twoLevel ? 'نهایی تحصیلات تکمیلی ' : ''}نشده است.` : `ابتدا اطلاعات مرحلهٔ «${what}» باید توسط دانشجو ثبت شود.`);
   }
   return s!;
 }
 
-export async function reviewStep(stepId: string, approved: boolean, reviewerId: string, comment?: string | null) {
+export async function reviewStep(stepId: string, approved: boolean, reviewerId: string, comment?: string | null, status?: 'supervisor_approved') {
   await zite.iranDocSteps.update({
     id: stepId,
-    record: { stepStatus: approved ? 'approved' : 'rejected', reviewComment: comment?.trim() || null, reviewedById: reviewerId, reviewedAt: new Date().toISOString() },
+    record: { stepStatus: status ?? (approved ? 'approved' : 'rejected'), reviewComment: comment?.trim() || null, reviewedById: reviewerId, reviewedAt: new Date().toISOString() },
   });
 }
