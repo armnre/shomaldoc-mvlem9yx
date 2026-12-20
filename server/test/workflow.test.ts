@@ -1,6 +1,6 @@
 // PRD rules + the complete workflow from topic registration to graduation, against the real server.
 import { beforeAll, describe, expect, it } from 'vitest';
-import { boot, call, draft, ok, seed, sql, uniq, uploadFile, url, type World } from './helpers';
+import { boot, call, draft, ok, seed, sql, uniq, uploadFile, url, type World, irandocReview, irandocSubmit, STD_ANSWERS } from './helpers';
 
 let w: World;
 const U = (k: string) => `${k}_${sfx}`;
@@ -61,8 +61,12 @@ describe('full workflow: topic → graduation', () => {
         case 'DRAFT': await ok('requestSupervisor', { token: stu, professorId: w.ids[U('sup')], files }); break;
         case 'WAITING_SUPERVISOR': await act(sup, 'supervisor_accept'); break;
         case 'GROUP_ASSIGNMENT': await act(gm, 'group_assign_supervisor', { targetId: w.ids[U('sup')] }); break;
-        case 'GROUP_REVIEW': await act(gm, 'group_approve_topic'); break;
-        case 'LITERATURE_REVIEW': await ok('submitDocument', { token: stu, kind: 'literature', content: 'پیشینهٔ تحقیق '.repeat(20), files }); break;
+        case 'GROUP_REVIEW': {
+          const st = await ok<{ steps: { stage: string; status: string }[] }>('iranDocSteps', { token: go, thesisId: id });
+          if (st.steps.find((x) => x.stage === 'literature')?.status === 'supervisor_approved') expect((await irandocReview(go, id, 'literature')).status).toBe(200);
+          await act(gm, 'group_approve_topic'); break;
+        }
+        case 'LITERATURE_REVIEW': await ok('iranDocSteps', { token: stu, thesisId: id, op: 'submit', stage: 'literature', trackingCode: 'IRD-LIT-1405', doneOn: '2026-10-01', files }); await ok('submitDocument', { token: stu, kind: 'literature', content: 'پیشینهٔ تحقیق '.repeat(20), files }); break;
         case 'LITERATURE_SUPERVISOR_REVIEW': await act(sup, 'literature_approve'); break;
         case 'LITERATURE_GROUP_REVIEW': await act(gm, 'literature_gm_approve'); break;
         case 'PROPOSAL_DRAFT':
@@ -71,7 +75,7 @@ describe('full workflow: topic → graduation', () => {
             const pr = (await sql(`INSERT INTO "Programs"(name, degree, faculty, "isActive") VALUES ('مهندسی کامپیوتر','کارشناسی ارشد','دانشکده فنی',true) RETURNING id::text, name, faculty`)).rows[0];
             await ok('setThesisProgram', { token: stu, thesisId: id, programId: pr.id, faculty: pr.faculty, major: pr.name });
           }
-          await ok('submitDocument', { token: stu, kind: 'proposal', content: 'متن پروپوزال '.repeat(20), files, formAnswers: {} }); break;
+          await ok('submitDocument', { token: stu, kind: 'proposal', content: 'متن پروپوزال '.repeat(20), files, formAnswers: STD_ANSWERS }); break;
         case 'PROPOSAL_REVIEW': {
           let done = false;
           for (const tk of [sup, gm, go]) if ((await allowed(tk)).includes('proposal_approve')) { await act(tk, 'proposal_approve'); done = true; break; }
@@ -83,6 +87,7 @@ describe('full workflow: topic → graduation', () => {
         case 'THESIS_ACTIVE': await ok('submitDocument', { token: stu, kind: 'final', content: 'نسخهٔ نهایی پایان‌نامه برای بررسی استاد راهنما', files }); break;
         case 'FINAL_SUPERVISOR_REVIEW': await act(sup, 'final_approve'); break;
         case 'PLAGIARISM_CHECK': {
+          expect((await irandocSubmit(stu, id, 'similarity', files, { similarityPercent: 12 })).status).toBe(200);
           const over = await call('thesisAction', { token: go, thesisId: id, action: 'plagiarism_pass', similarity: 45, files });
           expect(over.status).toBe(400);
           expect(over.body.userFacingMessage).toMatch(/حد مجاز/);
@@ -109,7 +114,12 @@ describe('full workflow: topic → graduation', () => {
         }
         case 'DEFENSE_SCHEDULED': await act(go, 'record_defense', { score: 18.5, files }); break;
         case 'DEFENDED': await act(sup, 'confirm_completion'); break;
-        case 'THESIS_COMPLETED': await act(go, 'start_graduation'); break;
+        case 'THESIS_COMPLETED': {
+          expect((await call('thesisAction', { token: go, thesisId: id, action: 'start_graduation' })).status).toBe(400); // IranDoc registration first
+          expect((await irandocSubmit(stu, id, 'registration', files)).status).toBe(200);
+          expect((await irandocReview(go, id, 'registration')).status).toBe(200);
+          await act(go, 'start_graduation'); break;
+        }
         case 'GRADUATION_PROCESS': {
           const list = await ok<{ items: { id: string; status: string }[] }>('graduationItems', { token: stu, thesisId: id, op: 'list' });
           for (const item of list.items) {

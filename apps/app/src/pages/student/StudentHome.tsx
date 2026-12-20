@@ -95,7 +95,7 @@ export default function StudentHome() {
           <DocumentSubmit kind="topic" lastComment={active('topic')?.reviewComment} onDone={load} />
         </div>
       )}
-      {t && ['LITERATURE_REVIEW', 'LITERATURE_REVISION', 'LITERATURE_SUPERVISOR_REVIEW', 'FINAL_SUPERVISOR_REVIEW', 'FINAL_REVISION', 'PLAGIARISM_CHECK', 'DEFENDED', 'THESIS_COMPLETED'].includes(s) && <IranDocSteps thesisId={t.id} onChange={load} />}
+      {t && ['LITERATURE_REVIEW', 'LITERATURE_REVISION', 'LITERATURE_SUPERVISOR_REVIEW', 'GROUP_REVIEW', 'LITERATURE_GROUP_REVIEW', 'FINAL_SUPERVISOR_REVIEW', 'FINAL_REVISION', 'PLAGIARISM_CHECK', 'DEFENDED', 'THESIS_COMPLETED'].includes(s) && <IranDocSteps thesisId={t.id} onChange={load} />}
       {['LITERATURE_REVIEW', 'LITERATURE_REVISION'].includes(s) && <DocumentSubmit kind="literature" lastComment={active('literature')?.reviewComment} onDone={load} />}
       {['PROPOSAL_DRAFT', 'PROPOSAL_REVISION'].includes(s) && t && <ProposalWizard d={d} onDone={load} />}
       {s === 'IRANDOC_PENDING' && <IranDocForm lastComment={lastIranDoc?.reviewStatus === 'rejected' ? lastIranDoc.reviewComment : undefined} onDone={load} />}

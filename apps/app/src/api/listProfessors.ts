@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
-import { capacityFor, first, remainingOf, requireAuth } from '../lib/server';
+import { capacityFor, capacityOf, first, remainingOf, requireAuth } from '../lib/server';
 
 export default createEndpoint({
   description: 'Lists professors of a department with live, role-specific capacity (supervisor and advisor)',
@@ -26,7 +26,7 @@ export default createEndpoint({
         return {
           id: r.id, name: r.fullName ?? '', rank: r.academicRank ?? '', facultyType: r.facultyType ?? '', specialization: r.specialization ?? '',
           capacity: r.baseCapacity ?? 0, used: c.used, pending: c.pending, remaining: remainingOf(r, c, 'supervisor'),
-          advisorCapacity: r.advisorCapacity ?? 0, advisorUsed: c.advisorUsed, advisorRemaining: remainingOf(r, c, 'advisor'),
+          advisorCapacity: capacityOf(r, 'advisor'), advisorUsed: c.advisorUsed, advisorRemaining: remainingOf(r, c, 'advisor'),
         };
       }),
     };

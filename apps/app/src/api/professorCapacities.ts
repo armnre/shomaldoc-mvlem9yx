@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
-import { audit, bad, capacityFor, first, remainingOf, requireAuth } from '../lib/server';
+import { audit, bad, capacityFor, capacityOf, first, remainingOf, requireAuth } from '../lib/server';
 
 /** Graduate office / admin: lists every professor with role-specific capacity and usage, and saves capacities manually. */
 export default createEndpoint({
@@ -45,7 +45,7 @@ export default createEndpoint({
           return {
             id: r.id, name: r.fullName ?? '', rank: r.academicRank ?? '', facultyType: r.facultyType ?? '', departmentId: first(r.department) ?? '', disabled: !!r.disabled,
             capacity: r.baseCapacity ?? 0, used: c.used, pending: c.pending, remaining: remainingOf(r, c, 'supervisor'),
-            advisorCapacity: r.advisorCapacity ?? 0, advisorUsed: c.advisorUsed, advisorRemaining: remainingOf(r, c, 'advisor'),
+            advisorCapacity: capacityOf(r, 'advisor'), advisorUsed: c.advisorUsed, advisorRemaining: remainingOf(r, c, 'advisor'),
           };
         })
         .sort((a, b) => a.name.localeCompare(b.name, 'fa')),

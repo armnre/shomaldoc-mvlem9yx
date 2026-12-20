@@ -15,7 +15,7 @@ export const STAGE_CONFIG: Record<IranDocStage, {
 }> = {
   literature: {
     label: 'گواهی پیشینهٔ پژوهش (ایرانداک)',
-    submitStatuses: ['LITERATURE_REVIEW', 'LITERATURE_REVISION', 'LITERATURE_SUPERVISOR_REVIEW'],
+    submitStatuses: ['LITERATURE_REVIEW', 'LITERATURE_REVISION', 'LITERATURE_SUPERVISOR_REVIEW', 'GROUP_REVIEW', 'LITERATURE_GROUP_REVIEW'],
     reviewer: 'supervisor', needsPercent: false, fileLabel: 'گواهی/گزارش پیشینهٔ پژوهش', twoLevel: true,
   },
   similarity: {

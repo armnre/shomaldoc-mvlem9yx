@@ -1,7 +1,7 @@
 // Two-step literature approval (supervisor → group manager), admin-configurable supervisor/advisor caps,
 // committee from real profiles, proposal gating and concurrency — against the real server + PostgreSQL.
 import { beforeAll, describe, expect, it } from 'vitest';
-import { boot, call, ok, seed, sql, uniq, uploadFile, type World } from './helpers';
+import { STD_ANSWERS, boot, call, irandocReview, irandocSubmit, ok, seed, sql, uniq, uploadFile, type World } from './helpers';
 
 let w: World;
 let id = '';
@@ -19,8 +19,8 @@ beforeAll(async () => {
   await boot();
   w = await seed([
     { u: U('stu'), roles: ['student'] }, { u: U('stu2'), roles: ['student'] }, { u: U('sup'), roles: ['professor'], cap: 5 },
-    { u: U('gm'), roles: ['group_manager', 'professor'] }, { u: U('p2'), roles: ['professor'] }, { u: U('p3'), roles: ['professor'] },
-    { u: U('p4'), roles: ['professor'] }, { u: U('go'), roles: ['graduate_office'] },
+    { u: U('gm'), roles: ['group_manager', 'professor'] }, { u: U('p2'), roles: ['professor'], cap: 5 }, { u: U('p3'), roles: ['professor'], cap: 5 },
+    { u: U('p4'), roles: ['professor'], cap: 5 }, { u: U('go'), roles: ['graduate_office'] },
   ]);
   id = (await ok<{ thesisId: string }>('saveThesisDraft', { token: T('stu'), titleFa: 'تحلیل داده‌های آموزشی دانشگاه' })).thesisId;
   await ok('requestSupervisor', { token: T('stu'), professorId: w.ids[U('sup')], files: [] });
@@ -32,6 +32,9 @@ beforeAll(async () => {
 describe('literature review: supervisor then group manager', () => {
   it('opens literature right after supervisor acceptance; GM cannot approve before the supervisor', async () => {
     expect(await status()).toBe('LITERATURE_REVIEW');
+    // IranDoc research-background certificate is required with the literature review
+    expect((await lit()).status).toBe(400);
+    expect((await irandocSubmit(T('stu'), id, 'literature', files)).status).toBe(200);
     expect((await lit()).status).toBe(200);
     expect(await status()).toBe('LITERATURE_SUPERVISOR_REVIEW');
     expect((await act('gm', 'literature_gm_approve')).status).toBe(403);
@@ -72,6 +75,11 @@ describe('literature review: supervisor then group manager', () => {
     const rs = await Promise.all([act('sup', 'literature_approve'), act('sup', 'literature_approve'), act('sup', 'literature_approve')]);
     expect(rs.filter((r) => r.status === 200)).toHaveLength(1);
     expect(await status()).toBe('GROUP_REVIEW');
+    // Two-level IranDoc step: supervisor already approved (level 1); GM cannot open the proposal before the graduate office
+    expect((await act('gm', 'group_approve_topic')).status).toBe(400);
+    expect((await irandocReview(T('sup'), id, 'literature')).status).toBe(403); // level 2 is the graduate office's
+    expect((await irandocReview(T('stu'), id, 'literature')).status).toBe(403);
+    expect((await irandocReview(T('go'), id, 'literature')).status).toBe(200);
     expect((await act('gm', 'group_approve_topic')).status).toBe(200);
     expect(await status()).toBe('PROPOSAL_DRAFT');
     const logs = await sql(`SELECT a.action, a."actorRole" FROM "AuditLogs" a JOIN "AuditLogsTheses" l ON l."auditLogsId"=a.id WHERE l."thesesId"::text=$1`, [id]);
@@ -99,7 +107,7 @@ describe('supervisor/advisor caps (admin setting) and committee', () => {
     expect(JSON.parse(d.proposalDraft).coSupervisorIds).toEqual([w.ids[U('p2')]]);
     expect(await status()).toBe('PROPOSAL_DRAFT');
   });
-  const submit = (co: string[], adv: string[]) => call('submitDocument', { token: T('stu'), kind: 'proposal', content: 'متن پروپوزال '.repeat(10), files, coSupervisorIds: co, advisorIds: adv });
+  const submit = (co: string[], adv: string[]) => call('submitDocument', { token: T('stu'), kind: 'proposal', content: 'متن پروپوزال '.repeat(10), files, formAnswers: STD_ANSWERS, coSupervisorIds: co, advisorIds: adv });
   it('enforces program, caps, real profiles and no duplicates on the server', async () => {
     expect((await submit([], [])).status).toBe(400); // program not chosen
     const prog = (await sql(`SELECT faculty, name FROM "Programs" WHERE id::text=$1`, [programId])).rows[0];
@@ -109,7 +117,7 @@ describe('supervisor/advisor caps (admin setting) and committee', () => {
     expect((await submit([w.ids[U('p2')]], [w.ids[U('p2')]])).status).toBe(400); // duplicate
     expect((await submit([], [w.ids[U('go')]])).status).toBe(400); // not a professor
     expect((await submit([], [w.ids[U('sup')]])).status).toBe(400); // same as primary supervisor
-    expect((await submit([w.ids[U('p2')]], [w.ids[U('p3')], w.ids[U('p4')]])).status).toBe(200);
+    { const r = await submit([w.ids[U('p2')]], [w.ids[U('p3')], w.ids[U('p4')]]); expect(r.status, r.body?.userFacingMessage).toBe(200); }
     expect(await status()).toBe('PROPOSAL_REVIEW');
     const c = await ok<{ committee: { role: string; position: number; isActive: boolean }[] }>('thesisDetail', { token: T('stu') });
     expect(c.committee.filter((x) => x.isActive).map((x) => `${x.role}${x.position}`).sort()).toEqual(['advisor1', 'advisor2', 'supervisor1', 'supervisor2']);

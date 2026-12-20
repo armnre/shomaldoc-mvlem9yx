@@ -306,7 +306,8 @@ export async function capacityFor(profIds: string[]) {
   for (const t of asAdv) if (t.advisorId && out[t.advisorId] && live(t.status) && !counted.has(`advisor:${t.advisorId}:${t.id}`)) out[t.advisorId].advisorUsed++;
   return out;
 }
-export const capacityOf = (p: Profile, role: CapRole) => (role === 'advisor' ? p.advisorCapacity ?? 0 : p.baseCapacity ?? 0);
+// An advisor capacity that was never set (older profiles) falls back to the supervisor capacity; an explicit 0 means none.
+export const capacityOf = (p: Profile, role: CapRole) => (role === 'advisor' ? p.advisorCapacity ?? p.baseCapacity ?? 0 : p.baseCapacity ?? 0);
 export const remainingOf = (p: Profile, c: CapUsage, role: CapRole) => (role === 'advisor' ? capacityOf(p, role) - c.advisorUsed : capacityOf(p, role) - c.used - c.pending);
 export async function remainingCapacity(p: Profile, role: CapRole = 'supervisor') {
   return remainingOf(p, (await capacityFor([p.id]))[p.id], role);

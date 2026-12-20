@@ -46,7 +46,7 @@ export default createEndpoint({
       if (!me.roles?.includes('professor')) forbidden('فقط استادان می‌توانند پروفایل علمی خود را ویرایش کنند.');
       const v = input.save;
       if (!v.specialization) bad('حوزهٔ تخصصی الزامی است.');
-      const updated = await zite.profiles.update({
+      await zite.profiles.update({
         id: me.id,
         record: {
           ...(v.academicRank ? { academicRank: v.academicRank } : {}),
@@ -56,7 +56,7 @@ export default createEndpoint({
         },
       });
       await audit({ action: 'به‌روزرسانی پروفایل استاد', actor: me.id, role: 'professor', comment: me.fullName ?? '' });
-      return view({ ...me, ...updated });
+      return view((await zite.profiles.findOne({ id: me.id })) ?? me);
     }
     if (!input.profileId || input.profileId === me.id) return view(me);
     const p = await zite.profiles.findOne({ id: input.profileId });

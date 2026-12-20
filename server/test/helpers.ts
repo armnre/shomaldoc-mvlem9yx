@@ -84,3 +84,20 @@ export async function draft(token: string) {
     problemStatement: 'شرح مسئلهٔ پژوهش به‌اندازهٔ کافی طولانی برای اعتبارسنجی فرم.', objectives: 'اهداف پژوهش به‌اندازهٔ کافی طولانی.',
   })).thesisId;
 }
+
+/** IranDoc step helpers: the student files a step; a reviewer approves/rejects it. */
+export async function irandocSubmit(token: string, thesisId: string, stage: 'literature' | 'similarity' | 'registration', files: { url: string; filename: string }[], extra: Record<string, unknown> = {}) {
+  return call('iranDocSteps', { token, thesisId, op: 'submit', stage, trackingCode: `IRD-${stage.slice(0, 3)}-1405`, doneOn: '2026-10-01', files, ...extra });
+}
+export async function irandocReview(token: string, thesisId: string, stage: 'literature' | 'similarity' | 'registration', approve = true, comment = 'اصلاح شود') {
+  return call('iranDocSteps', { token, thesisId, op: approve ? 'approve' : 'reject', stage, comment });
+}
+
+/** Answers that satisfy the university's standard proposal format (used when no custom form is defined). */
+const long = (s: string, n: number) => (s + ' ').repeat(Math.ceil(n / (s.length + 1)) + 1).trim();
+export const STD_ANSWERS: Record<string, string> = {
+  title_en: 'Educational data analysis at the university', keywords: 'داده‌کاوی، آموزش، تحلیل', research_type: 'کاربردی',
+  problem_statement: long('بیان دقیق مسئلهٔ پژوهش', 160), importance: long('اهمیت و ضرورت پژوهش', 90), literature: long('مرور مطالعات داخلی و خارجی', 160),
+  objectives: long('هدف اصلی و اهداف فرعی', 50), questions: long('سؤال اصلی پژوهش', 40), innovation: long('جنبهٔ نوآوری', 40),
+  methodology: long('روش پژوهش و جامعهٔ آماری', 90), timeline: long('مرحله و مدت', 40), references: long('منبع به شیوهٔ APA', 60),
+};

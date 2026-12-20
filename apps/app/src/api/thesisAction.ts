@@ -147,6 +147,8 @@ export default createEndpoint({
           // Phase 3 approves topic and literature together; the proposal stage opens right after.
           const lit = await zite.documentVersions.findOne({ filters: { thesis: t.id, kind: 'literature', isActive: true } });
           if (lit && lit.reviewStatus === 'supervisor_approved') {
+            // The proposal stage opens only after the graduate office's final approval of the IranDoc research-background step.
+            await requireStep(t, 'literature', true);
             await reviewActiveVersion(t.id, 'literature', 'approved', comment);
             to = 'PROPOSAL_DRAFT';
           } else {
