@@ -21,6 +21,7 @@ const FormsPage = lazy(() => import('./pages/FormsPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const ReportsPage = lazy(() => import('./pages/ReportsPage'));
 const AdminConfig = lazy(() => import('./pages/admin/AdminConfig'));
+const AccountSupport = lazy(() => import('./pages/AccountSupport'));
 import RoleGuard from './components/RoleGuard';
 
 const STAFF = ['professor', 'group_manager', 'graduate_office', 'finance', 'admin'];
@@ -89,6 +90,7 @@ export default function App() {
             <Route path="/reports" element={<RoleGuard roles={['group_manager', 'graduate_office', 'admin']}><ReportsPage /></RoleGuard>} />
             <Route path="/capacities" element={<RoleGuard roles={['graduate_office', 'admin']}><ProfessorCapacities /></RoleGuard>} />
             <Route path="/terms" element={<RoleGuard roles={['graduate_office', 'admin']}><AdminTerms /></RoleGuard>} />
+            <Route path="/accounts" element={<RoleGuard roles={['graduate_office']}><AccountSupport /></RoleGuard>} />
             <Route path="/admin/users" element={<RoleGuard roles={['admin']}><AdminUsers /></RoleGuard>} />
             <Route path="/admin/departments" element={<RoleGuard roles={['admin']}><AdminDepartments /></RoleGuard>} />
             <Route path="/admin/settings" element={<RoleGuard roles={['admin']}><AdminSettings /></RoleGuard>} />

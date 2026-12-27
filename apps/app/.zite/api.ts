@@ -15,6 +15,7 @@ import type { default as _AuthStatusEp } from '../src/api/authStatus';
 import type { default as _ChangePasswordEp } from '../src/api/changePassword';
 import type { default as _DashboardStatsEp } from '../src/api/dashboardStats';
 import type { default as _GraduationItemsEp } from '../src/api/graduationItems';
+import type { default as _GraduateOfficeQueuesEp } from '../src/api/graduateOfficeQueues';
 import type { default as _ListDepartmentsEp } from '../src/api/listDepartments';
 import type { default as _ListMastersProgramsEp } from '../src/api/listMastersPrograms';
 import type { default as _ListProfessorsEp } from '../src/api/listProfessors';
@@ -117,6 +118,10 @@ type _GraduationItemsCfg = typeof _GraduationItemsEp;
 export type GraduationItemsInputType = NonNullable<_GraduationItemsCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_GraduationItemsCfg['execute']>[0]['input'];
 export type GraduationItemsOutputType = Awaited<ReturnType<_GraduationItemsCfg['execute']>>;
 export const graduationItems = createCaller<GraduationItemsInputType, GraduationItemsOutputType>('graduationItems');
+type _GraduateOfficeQueuesCfg = typeof _GraduateOfficeQueuesEp;
+export type GraduateOfficeQueuesInputType = NonNullable<_GraduateOfficeQueuesCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_GraduateOfficeQueuesCfg['execute']>[0]['input'];
+export type GraduateOfficeQueuesOutputType = Awaited<ReturnType<_GraduateOfficeQueuesCfg['execute']>>;
+export const graduateOfficeQueues = createCaller<GraduateOfficeQueuesInputType, GraduateOfficeQueuesOutputType>('graduateOfficeQueues');
 
 type _ListDepartmentsCfg = typeof _ListDepartmentsEp;
 export type ListDepartmentsInputType = NonNullable<_ListDepartmentsCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_ListDepartmentsCfg['execute']>[0]['input'];
@@ -318,6 +323,7 @@ export const api = {
   changePassword,
   dashboardStats,
   graduationItems,
+  graduateOfficeQueues,
   listDepartments,
   listMastersPrograms,
   listProfessors,

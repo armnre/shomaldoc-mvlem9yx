@@ -8,11 +8,12 @@ const f = [{ url: '/api/_file/x.pdf', filename: 'x.pdf' }];
 
 // [endpoint, allowed roles, input]
 const CASES: [string, R[], Record<string, unknown>][] = [
-  ['adminListUsers', ['admin'], {}],
+  ['adminListUsers', ['admin', 'graduate_office'], {}],
+  ['graduateOfficeQueues', ['graduate_office'], {}],
   ['adminAuditLog', ['admin'], {}],
   ['adminSettings', ['admin'], {}],
   ['adminSaveDepartment', ['admin'], { name: 'x', faculty: 'y' }],
-  ['adminResetPassword', ['admin'], { profileId: '00000000-0000-0000-0000-000000000000', tempPassword: 'Temp12345a' }],
+  ['adminResetPassword', ['admin', 'graduate_office'], { profileId: '00000000-0000-0000-0000-000000000000', tempPassword: 'Temp12345a' }],
   ['notificationAdmin', ['admin'], {}],
   ['reminderRules', ['admin'], {}],
   ['academicTerms', ['admin', 'graduate_office'], {}],

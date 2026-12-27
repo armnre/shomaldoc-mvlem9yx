@@ -17,7 +17,7 @@ import { errMsg, fa, jalali, STATUS, STEP_LABELS } from '../lib/format';
 
 type Scope = ListThesesInputType['scope'];
 
-export default function ThesisTable({ scope, inboxOnly }: { scope: Scope; inboxOnly?: boolean }) {
+export default function ThesisTable({ scope, inboxOnly, queue }: { scope: Scope; inboxOnly?: boolean; queue?: string }) {
   const { token } = useSession();
   const nav = useNavigate();
   const [search, setSearch] = useState('');
@@ -26,18 +26,18 @@ export default function ThesisTable({ scope, inboxOnly }: { scope: Scope; inboxO
   const [page, setPage] = useState(1);
   const [data, setData] = useState<ListThesesOutputType | null>(null);
 
-  useEffect(() => setPage(1), [q, status, scope]);
+  useEffect(() => setPage(1), [q, status, scope, queue]);
   useEffect(() => {
     setData(null);
-    listTheses({ token,  scope, inboxOnly, search: q || undefined, status: status === 'all' ? undefined : status, page })
+    listTheses({ token,  scope, inboxOnly, queue, search: q || undefined, status: status === 'all' ? undefined : status, page })
       .then(setData)
       .catch((e) => toast.error(errMsg(e)));
-  }, [token, scope, inboxOnly, q, status, page]);
+  }, [token, scope, inboxOnly, queue, q, status, page]);
 
   const exportCsv = async () => {
     const all: ListThesesOutputType['rows'] = [];
     for (let p = 1; ; p++) {
-      const r = await listTheses({ token,  scope, inboxOnly, search: q || undefined, status: status === 'all' ? undefined : status, page: p });
+      const r = await listTheses({ token,  scope, inboxOnly, queue, search: q || undefined, status: status === 'all' ? undefined : status, page: p });
       all.push(...r.rows);
       if (p * r.pageSize >= r.total) break;
     }

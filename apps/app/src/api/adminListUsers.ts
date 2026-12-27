@@ -4,7 +4,7 @@ import { zite } from 'zitejs/db';
 import { requireAuth } from '../lib/server';
 
 export default createEndpoint({
-  description: 'Admin: lists all user accounts with roles and academic profile',
+  description: 'Admin and graduate office: lists all user accounts with roles and academic profile',
   inputSchema: z.object({ token: z.string(), search: z.string().optional() }),
   outputSchema: z.object({
     users: z.array(z.object({
@@ -15,7 +15,7 @@ export default createEndpoint({
     })),
   }),
   execute: async ({ input }) => {
-    await requireAuth(input.token, ['admin']);
+    await requireAuth(input.token, ['admin', 'graduate_office']);
     const { rows } = await zite.sql({
       query: `SELECT p.id, p."username", p."fullName", p."roles", dp."departmentsId" AS dep, (SELECT pp."programsId" FROM "ProfilesPrograms" pp WHERE pp."profilesId" = p.id LIMIT 1) AS prog, p."studentNumber", p."nationalCode",
         p."degree", p."programName", p."academicRank", p."baseCapacity", p."advisorCapacity", p."facultyType", p."eligibleForThesis", p."disabled", p."mustChangePassword",

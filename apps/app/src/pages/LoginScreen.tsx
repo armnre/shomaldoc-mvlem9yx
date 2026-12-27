@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { Eye, EyeOff, FileCheck2, KeyRound, Loader2, ShieldCheck, Workflow } from 'lucide-react';
+import { BookOpen, Download, Eye, EyeOff, FileCheck2, GraduationCap, KeyRound, Loader2, ShieldCheck, UserRound, Workflow } from 'lucide-react';
 import { authStatus, login, setupAdmin } from 'zitejs/api';
 import { Button } from '@project/components/ui/button';
 import { Input } from '@project/components/ui/input';
@@ -10,6 +10,32 @@ import Logo from '../components/Logo';
 import DevCredit from '../components/DevCredit';
 import { errMsg } from '../lib/format';
 import { setToken } from '../lib/token';
+
+const GUIDES = [
+  { href: '/guides/student-guide.pdf', file: 'راهنمای-دانشجو-کاوش‌یار.pdf', title: 'راهنمای دانشجو', hint: 'ثبت موضوع تا فارغ‌التحصیلی', icon: GraduationCap },
+  { href: '/guides/professor-guide.pdf', file: 'راهنمای-استاد-کاوش‌یار.pdf', title: 'راهنمای استاد', hint: 'راهنمایی، مشاوره و داوری', icon: UserRound },
+];
+
+function GuideDownloads() {
+  return (
+    <section className="w-full max-w-sm rounded-xl border bg-card p-4 shadow-sm">
+      <div className="mb-3 flex items-center gap-2 text-sm font-semibold"><BookOpen className="h-4 w-4 text-primary" />راهنمای استفاده از سامانه</div>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        {GUIDES.map((g) => (
+          <a key={g.href} href={g.href} download={g.file} className="group flex min-w-0 items-center gap-3 rounded-lg border bg-background p-3 transition hover:border-primary/50 hover:bg-primary/5">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><g.icon className="h-5 w-5" /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-medium">{g.title}</span>
+              <span className="block truncate text-[11px] text-muted-foreground">{g.hint}</span>
+            </span>
+            <Download className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary" />
+          </a>
+        ))}
+      </div>
+      <p className="mt-2 text-[11px] text-muted-foreground">فایل PDF، همراه با تصاویر سامانه و پرسش‌های متداول.</p>
+    </section>
+  );
+}
 
 const FEATURES = [
   { icon: Workflow, text: 'پیگیری آنلاین همهٔ مراحل از ثبت موضوع تا تصویب و تمدید' },
@@ -115,6 +141,7 @@ export default function LoginScreen({ onSignedIn }: { onSignedIn: () => void }) 
             </>
           )}
         </form>
+        <GuideDownloads />
         <div className="flex flex-col items-center gap-1.5 text-[11px] text-muted-foreground/80">
           <p className="lg:hidden">© ۱۴۰۵ دانشگاه شمال — کلیه حقوق محفوظ است.</p>
           <DevCredit />

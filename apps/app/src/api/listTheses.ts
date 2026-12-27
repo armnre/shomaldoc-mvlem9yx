@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
 import { first, requireAuth } from '../lib/server';
+import { GRAD_INBOX_SQL, GRAD_QUEUE_KEYS, GRAD_QUEUES } from '../lib/gradQueues';
 
 const step = (s: string) => `(t."status" IN ('PROPOSAL_REVIEW','EXTENSION_REQUESTED') AND t."proposalStep"='${s}')`;
 
@@ -13,6 +14,8 @@ export default createEndpoint({
     search: z.string().optional(),
     status: z.string().optional(),
     inboxOnly: z.boolean().optional(),
+    /** Graduate office only: one work queue of its dashboard. */
+    queue: z.enum(GRAD_QUEUE_KEYS as [string, ...string[]]).optional(),
     page: z.number().int().min(1).optional(),
   }),
   outputSchema: z.object({
@@ -54,14 +57,16 @@ export default createEndpoint({
     }
     if (input.inboxOnly) {
       const inbox: Record<string, string> = {
-        professor: `(t."status" IN ('WAITING_SUPERVISOR','LITERATURE_SUPERVISOR_REVIEW','FINAL_SUPERVISOR_REVIEW') OR (${step('supervisor')} AND t."supervisorId" = $1))`,
+        professor: `(t."status" IN ('WAITING_SUPERVISOR','LITERATURE_SUPERVISOR_REVIEW','FINAL_SUPERVISOR_REVIEW') OR (${step('supervisor')} AND t."supervisorId" = $1)
+          OR (t."supervisorId" = $1 AND EXISTS (SELECT 1 FROM "IranDocSteps" s WHERE s."thesisId" = t.id::text AND s."stage" = 'literature' AND s."stepStatus" = 'submitted' AND s."isActive" IS TRUE)))`,
         group_manager: `(t."status" IN ('GROUP_ASSIGNMENT','GROUP_REVIEW','LITERATURE_GROUP_REVIEW','REVIEWER_ASSIGNMENT') OR ${step('group_manager')})`,
-        graduate_office: `(t."status" IN ('IRANDOC_REVIEW','SPECIAL_COMMISSION','PLAGIARISM_CHECK','DEFENSE_SCHEDULING','DEFENSE_SCHEDULED') OR ${step('graduate_office')})`,
+        graduate_office: GRAD_INBOX_SQL,
         finance: step('finance'),
         admin: 'TRUE',
       };
       where.push(inbox[input.scope]);
     }
+    if (input.queue && input.scope === 'graduate_office') where.push(`(${GRAD_QUEUES[input.queue as keyof typeof GRAD_QUEUES].sql})`);
     const base = `FROM "Theses" t
       LEFT JOIN "Profiles" sp ON sp.id::text = t."studentId"
       LEFT JOIN "Profiles" su ON su.id::text = t."supervisorId"
