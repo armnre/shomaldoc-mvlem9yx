@@ -159,7 +159,8 @@ export async function audit(a: { action: string; actor: string; role: string; th
   if (a.thesisId && a.to && a.from !== a.to) {
     const t = await zite.theses.findOne({ id: a.thesisId });
     if (t) {
-      const ids = [t.studentId, t.supervisorId, t.advisorId].filter((x): x is string => !!x && x !== a.actor);
+      const c = await activeCommittee(t);
+      const ids = [...new Set([t.studentId, ...c.supervisors, ...c.advisors])].filter((x): x is string => !!x && x !== a.actor);
       await notifyT(ids, 'status_change', { code: t.thesisCode ?? '', title: t.titleFa ?? '', status: STATUS_FA[a.to] ?? a.to, comment: a.comment ? ' توضیح: ' + a.comment : '' }, t.id);
     }
   }
@@ -576,7 +577,7 @@ export async function nextActor(t: ThesesRecordType): Promise<NextActor | null> 
   const s = t.status ?? '';
   if (t.isLocked || CLOSED.includes(s)) return null;
   const student = { roleLabel: 'دانشجو', ids: [t.studentId ?? ''] };
-  const sup = { roleLabel: 'استاد راهنما', ids: [t.supervisorId ?? ''] };
+  const sup = { roleLabel: 'استاد راهنما', ids: (await activeCommittee(t)).supervisors };
   const gm = async () => ({ roleLabel: 'مدیر گروه', ids: (await groupManagersOf(t)).map((g) => g.id) });
   const role = async (r: Role, label: string) => ({ roleLabel: label, ids: (await roleHolders(r)).map((g) => g.id) });
   const step = async (st?: string | null) => (st === 'supervisor' ? sup : st === 'group_manager' ? gm() : st === 'graduate_office' ? role('graduate_office', STEP_ROLE_FA.graduate_office) : st === 'finance' ? role('finance', STEP_ROLE_FA.finance) : null);

@@ -2,8 +2,7 @@ import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
 import {
-  assertEditable, audit, bad, chainSetting, findStudentThesis, first, forbidden, getSettings, newVersion, notifyT, requireAuth, STATUS_FA, STATUS_ORDER,
-} from '../lib/server';
+  assertEditable, audit, bad, chainSetting, findStudentThesis, first, forbidden, getSettings, newVersion, notifyT, requireAuth, STATUS_FA, STATUS_ORDER, activeCommittee } from '../lib/server';
 
 export default createEndpoint({
   description: 'Student requests a thesis topic change (old/new title, reason, files) for supervisor and group review',
@@ -39,7 +38,7 @@ export default createEndpoint({
     });
     await newVersion({ thesisId: t.id, kind: 'topic', content: `درخواست تغییر موضوع\nعنوان قبلی: ${t.titleFa}\nعنوان جدید: ${newTitle}\nدلیل: ${input.reason.trim()}`, files: input.files, userId: p.id });
     await audit({ action: 'درخواست تغییر موضوع', actor: p.id, role: 'student', thesisId: t.id, comment: `«${t.titleFa}» ← «${newTitle}»` });
-    let to: string[] = [t.supervisorId ?? ''];
+    let to: string[] = (await activeCommittee(t)).supervisors;
     if (firstStep === 'group_review') {
       const { records } = await zite.profiles.findAll({ filters: { department: first(t.department) ?? '' }, limit: 200 });
       to = records.filter((r) => r.roles?.includes('group_manager')).map((r) => r.id);

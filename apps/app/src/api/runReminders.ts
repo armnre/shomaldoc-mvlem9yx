@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite, type ThesesRecordType } from 'zitejs/db';
-import { audit, first, notifyT, requireAuth, isInternalCall, SYSTEM_ACTOR, STATUS_FA } from '../lib/server';
+import { audit, first, notifyT, requireAuth, isInternalCall, SYSTEM_ACTOR, STATUS_FA, activeCommittee } from '../lib/server';
 
 const DAY = 86_400_000;
 const STUDENT_STATUSES = ['DRAFT', 'SUPERVISOR_REJECTED', 'TOPIC_REVISION', 'LITERATURE_REVIEW', 'LITERATURE_REVISION', 'PROPOSAL_DRAFT', 'PROPOSAL_REVISION', 'IRANDOC_PENDING', 'EXTENSION_REQUIRED', 'FINAL_REVISION'];
@@ -20,7 +20,7 @@ async function responsible(t: ThesesRecordType): Promise<{ ids: string[]; role: 
     const { records } = await zite.supervisorRequests.findAll({ filters: { thesis: t.id, requestStatus: 'pending' }, limit: 20 });
     return { ids: records.map((r) => r.professorId ?? ''), role: 'professor' };
   }
-  if (['LITERATURE_SUPERVISOR_REVIEW', 'FINAL_SUPERVISOR_REVIEW', 'DEFENDED'].includes(s)) return { ids: [t.supervisorId ?? ''], role: 'professor' };
+  if (['LITERATURE_SUPERVISOR_REVIEW', 'FINAL_SUPERVISOR_REVIEW', 'DEFENDED'].includes(s)) return { ids: (await activeCommittee(t)).supervisors, role: 'professor' };
   if (['GROUP_ASSIGNMENT', 'GROUP_REVIEW', 'LITERATURE_GROUP_REVIEW', 'REVIEWER_ASSIGNMENT'].includes(s)) return { ids: await usersWithRole('group_manager', dep), role: 'group_manager' };
   if (['IRANDOC_REVIEW', 'PLAGIARISM_CHECK', 'DEFENSE_SCHEDULING', 'SPECIAL_COMMISSION', 'THESIS_COMPLETED', 'GRADUATION_PROCESS'].includes(s)) return { ids: await usersWithRole('graduate_office'), role: 'graduate_office' };
   if (s === 'REVIEWING') {
@@ -29,7 +29,7 @@ async function responsible(t: ThesesRecordType): Promise<{ ids: string[]; role: 
   }
   if (['PROPOSAL_REVIEW', 'EXTENSION_REQUESTED'].includes(s)) {
     const step = t.proposalStep ?? '';
-    if (step === 'supervisor') return { ids: [t.supervisorId ?? ''], role: 'professor' };
+    if (step === 'supervisor') return { ids: (await activeCommittee(t)).supervisors, role: 'professor' };
     if (step === 'group_manager') return { ids: await usersWithRole('group_manager', dep), role: 'group_manager' };
     if (step) return { ids: await usersWithRole(step), role: step };
   }
