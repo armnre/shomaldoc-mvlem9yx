@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite, type ZiteAttachment } from 'zitejs/db';
-import { audit, bad, canView, forbidden, has, notifyT, profileNames, requireAuth, roleHolders } from '../lib/server';
+import { STATUS_ORDER, activeCommittee, audit, bad, canView, forbidden, has, isSupervisorOf, notifyT, profileNames, requireAuth, roleHolders } from '../lib/server';
 import { activeStep, IRANDOC_STAGES, reviewStep, STAGE_CONFIG, type IranDocStage } from '../lib/irandocSteps';
 
 const files = (a?: ZiteAttachment[]) => (a ?? []).map((f) => ({ url: f.url, name: f.originalName || f.filename }));
@@ -25,7 +25,7 @@ export default createEndpoint({
       stage: stageEnum, label: z.string(), fileLabel: z.string(), needsPercent: z.boolean(), reviewerLabel: z.string(),
       status: z.string(), trackingCode: z.string(), doneOn: z.string(), similarityPercent: z.number().nullable(),
       files: z.array(z.object({ url: z.string(), name: z.string() })), reviewComment: z.string(), reviewedBy: z.string(), reviewedAt: z.string(),
-      attempts: z.number(), canSubmit: z.boolean(), canReview: z.boolean(),
+      attempts: z.number(), canSubmit: z.boolean(), canReview: z.boolean(), officeEntry: z.boolean(),
     })),
   }),
   execute: async ({ input }) => {
@@ -34,9 +34,11 @@ export default createEndpoint({
     if (!t) bad('پرونده یافت نشد.');
     if (!(await canView(p, t))) forbidden('دسترسی به این پرونده مجاز نیست.');
     const isOwner = t.studentId === p.id;
-    const canSubmit = (s: IranDocStage) => isOwner && !t.isLocked && STAGE_CONFIG[s].submitStatuses.includes(t.status ?? '');
     const isGO = has(p, 'graduate_office') || has(p, 'admin');
-    const isSup = t.supervisorId === p.id;
+    const isSup = await isSupervisorOf(p, t);
+    // Graduate office may record a step on the student's behalf (e.g. cases that passed the stage before steps existed); it is approved at once.
+    const passed = (s: IranDocStage) => { const i = STATUS_ORDER.indexOf(t.status ?? ''); return i >= 0 && i >= STATUS_ORDER.indexOf(STAGE_CONFIG[s].submitStatuses[0]); };
+    const canSubmit = (s: IranDocStage) => !t.isLocked && ((isOwner && STAGE_CONFIG[s].submitStatuses.includes(t.status ?? '')) || (isGO && (STAGE_CONFIG[s].submitStatuses.includes(t.status ?? '') || passed(s))));
     // Who may review depends on where the step is: two-level steps go supervisor → graduate office.
     const canReviewAs = (s: IranDocStage, status: string) => {
       if (t.isLocked) return false;
@@ -52,12 +54,14 @@ export default createEndpoint({
       const cfg = STAGE_CONFIG[stage];
       if (input.op === 'submit') {
         if (!canSubmit(stage)) forbidden('ثبت این مرحله در وضعیت فعلی پرونده مجاز نیست.');
+        const byOfficeEarly = !isOwner && isGO;
         const code = (input.trackingCode ?? '').trim();
         if (!/^[A-Za-z0-9\-/]{3,40}$/.test(code)) bad('کد رهگیری/شناسهٔ ایرانداک نامعتبر است (حروف لاتین و عدد، ۳ تا ۴۰ نویسه).');
         const d = new Date(input.doneOn ?? '');
         if (isNaN(d.getTime()) || d > new Date()) bad('تاریخ انجام نامعتبر است.');
         if (cfg.needsPercent && input.similarityPercent == null) bad('درصد همانندی گزارش تیک را وارد کنید.');
-        if (!input.files?.length) bad(`بارگذاری «${cfg.fileLabel}» الزامی است.`);
+        if (!input.files?.length && !byOfficeEarly) bad(`بارگذاری «${cfg.fileLabel}» الزامی است.`);
+        const byOffice = !isOwner && isGO;
         const prev = await activeStep(t.id, stage);
         if (prev?.stepStatus === 'approved') bad('این مرحله قبلاً تأیید شده است.');
         if (prev?.stepStatus === 'supervisor_approved') bad('این مرحله توسط استاد راهنما تأیید شده و در انتظار تأیید تحصیلات تکمیلی است.');
@@ -66,12 +70,12 @@ export default createEndpoint({
         await zite.iranDocSteps.create({
           record: {
             label: `${t.thesisCode ?? ''} — ${cfg.label}`, thesisId: t.id, stage, trackingCode: code, doneOn: (input.doneOn ?? '').slice(0, 10),
-            similarityPercent: cfg.needsPercent ? input.similarityPercent ?? null : null, files: input.files, stepStatus: 'submitted',
-            reviewComment: null, submittedById: p.id, reviewedById: null, reviewedAt: null, isActive: true,
+            similarityPercent: cfg.needsPercent ? input.similarityPercent ?? null : null, files: input.files ?? [], stepStatus: byOffice ? 'approved' : 'submitted',
+            reviewComment: byOffice ? 'ثبت مستقیم توسط تحصیلات تکمیلی' : null, submittedById: p.id, reviewedById: byOffice ? p.id : null, reviewedAt: byOffice ? new Date().toISOString() : null, isActive: true,
           },
         });
-        await audit({ action: `ثبت ${cfg.label}`, actor: p.id, role: 'student', thesisId: t.id, comment: cfg.needsPercent ? `${code} — ${input.similarityPercent}٪` : code });
-        const to = cfg.reviewer === 'supervisor' ? [t.supervisorId ?? ''] : (await roleHolders('graduate_office')).map((x) => x.id);
+        await audit({ action: byOffice ? `ثبت و تأیید ${cfg.label} توسط تحصیلات تکمیلی` : `ثبت ${cfg.label}`, actor: p.id, role: byOffice ? 'graduate_office' : 'student', thesisId: t.id, comment: cfg.needsPercent ? `${code} — ${input.similarityPercent}٪` : code });
+        const to = byOffice ? [t.studentId ?? ''] : cfg.reviewer === 'supervisor' ? (await activeCommittee(t)).supervisors : (await roleHolders('graduate_office')).map((x) => x.id);
         await notifyT(to.filter(Boolean), 'generic', { subject: `${cfg.label} — پرونده ${vars.code}`, body: `دانشجو اطلاعات مرحلهٔ «${cfg.label}» را برای پرونده «${vars.title}» ثبت کرد و منتظر بررسی است.` }, t.id);
       } else {
         const cur = await activeStep(t.id, stage);
@@ -104,7 +108,7 @@ export default createEndpoint({
           reviewerLabel: cfg.twoLevel ? 'استاد راهنما، سپس تحصیلات تکمیلی' : cfg.reviewer === 'supervisor' ? 'استاد راهنما' : 'تحصیلات تکمیلی',
           status, trackingCode: cur?.trackingCode ?? '', doneOn: cur?.doneOn ?? '', similarityPercent: cur?.similarityPercent ?? null,
           files: files(cur?.files), reviewComment: cur?.reviewComment ?? '', reviewedBy: names[cur?.reviewedById ?? ''] ?? '', reviewedAt: cur?.reviewedAt ?? '',
-          attempts: all.length, canSubmit: canSubmit(stage) && !['approved', 'supervisor_approved'].includes(status), canReview: canReviewAs(stage, status),
+          attempts: all.length, canSubmit: canSubmit(stage) && !['approved', 'supervisor_approved'].includes(status), canReview: canReviewAs(stage, status), officeEntry: !isOwner && isGO,
         };
       }),
     };

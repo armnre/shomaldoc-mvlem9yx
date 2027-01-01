@@ -121,8 +121,8 @@ export const SETTING_DEFAULTS: Record<string, { value: string; description: stri
   topicChangeChain: { value: 'supervisor,group_manager', description: 'ترتیب تأیید تغییر موضوع', kind: 'chain' },
   // Defaults mirror the pre-existing data model (one supervisorId + one advisorId on Theses); they are NOT a university rule.
   // An authorised admin sets the approved values. min/max are technical bounds only.
-  maxSupervisors: { value: '1', description: 'حداکثر تعداد استاد راهنما در هر پرونده (شامل راهنمای اول)', kind: 'count', min: 1, max: 5 },
-  maxAdvisors: { value: '1', description: 'حداکثر تعداد استاد مشاور در هر پرونده (۰ یعنی بدون مشاور)', kind: 'count', min: 0, max: 5 },
+  maxSupervisors: { value: '3', description: 'حداکثر تعداد استاد راهنما در هر پرونده (شامل راهنمای اول)', kind: 'count', min: 1, max: 5 },
+  maxAdvisors: { value: '3', description: 'حداکثر تعداد استاد مشاور در هر پرونده (۰ یعنی بدون مشاور)', kind: 'count', min: 0, max: 5 },
   graduationChecklist: { value: 'تسویه‌حساب کتابخانه,تسویه‌حساب مالی,تحویل نسخهٔ نهایی صحافی‌شده,گواهی ثبت پایان‌نامه در ایرانداک,فرم تأیید اصلاحات توسط استاد راهنما', description: 'چک‌لیست مدارک فارغ‌التحصیلی (با ویرگول جدا شود)', kind: 'list' },
 };
 export const STEPS: Step[] = ['supervisor', 'group_manager', 'graduate_office', 'finance'];
@@ -313,6 +313,18 @@ export async function remainingCapacity(p: Profile, role: CapRole = 'supervisor'
   return remainingOf(p, (await capacityFor([p.id]))[p.id], role);
 }
 
+// ---------- Committee membership ----------
+/** True when p is the primary supervisor or an active co-supervisor of the thesis. Every supervisor has the same rights. */
+export async function isSupervisorOf(p: Profile, t: ThesesRecordType) {
+  if (t.supervisorId === p.id) return true;
+  return !!(await zite.thesisCommittee.findOne({ filters: { thesisId: t.id, professorId: p.id, committeeRole: 'supervisor', isActive: true } }));
+}
+/** True when p is an advisor (legacy Theses.advisorId or an active committee row). */
+export async function isAdvisorOf(p: Profile, t: ThesesRecordType) {
+  if (t.advisorId === p.id) return true;
+  return !!(await zite.thesisCommittee.findOne({ filters: { thesisId: t.id, professorId: p.id, committeeRole: 'advisor', isActive: true } }));
+}
+
 // ---------- Scope ----------
 const FINANCE_VISIBLE = ['EXTENSION_REQUESTED', 'SPECIAL_COMMISSION', 'EXTENSION_REQUIRED'];
 export async function canView(p: Profile, t: ThesesRecordType) {
@@ -329,10 +341,10 @@ export async function canView(p: Profile, t: ThesesRecordType) {
   return false;
 }
 
-export function stepAllowed(step: string | undefined, p: Profile, t: ThesesRecordType) {
+export function stepAllowed(step: string | undefined, p: Profile, t: ThesesRecordType, coSupervisor = false) {
   const isGM = has(p, 'group_manager') && !!first(p.department) && first(p.department) === first(t.department);
   return (
-    (step === 'supervisor' && t.supervisorId === p.id) ||
+    (step === 'supervisor' && (t.supervisorId === p.id || coSupervisor)) ||
     (step === 'group_manager' && isGM) ||
     (step === 'graduate_office' && has(p, 'graduate_office')) ||
     (step === 'finance' && has(p, 'finance'))
@@ -353,7 +365,7 @@ export async function allowedActions(p: Profile, t: ThesesRecordType): Promise<A
   const out: ActionKey[] = [];
   const s = t.status;
   if (t.isLocked) return has(p, 'admin') ? ['reopen_case'] : [];
-  const isSup = t.supervisorId === p.id;
+  const isSup = await isSupervisorOf(p, t);
   const isGM = has(p, 'group_manager') && !!first(p.department) && first(p.department) === first(t.department);
   if (s === 'WAITING_SUPERVISOR' && has(p, 'professor')) {
     const r = await zite.supervisorRequests.findOne({ filters: { thesis: t.id, professorId: p.id, requestStatus: 'pending' } });
@@ -366,13 +378,13 @@ export async function allowedActions(p: Profile, t: ThesesRecordType): Promise<A
   }
   if (isSup && s === 'LITERATURE_SUPERVISOR_REVIEW') out.push('literature_approve', 'literature_revision');
   if (isGM && s === 'LITERATURE_GROUP_REVIEW') out.push('literature_gm_approve', 'literature_gm_revision');
-  if (s === 'PROPOSAL_REVIEW' && stepAllowed(t.proposalStep, p, t)) out.push('proposal_approve', 'proposal_revision');
+  if (s === 'PROPOSAL_REVIEW' && stepAllowed(t.proposalStep, p, t, isSup)) out.push('proposal_approve', 'proposal_revision');
   if (s === 'IRANDOC_REVIEW' && has(p, 'graduate_office')) out.push('irandoc_approve', 'irandoc_reject');
   if (s === 'SPECIAL_COMMISSION' && has(p, 'graduate_office')) {
     const e = await zite.extensions.findOne({ filters: { thesis: t.id, extensionStatus: 'commission' } });
     if (e) out.push('commission_approve', 'commission_reject');
   }
-  if (s === 'EXTENSION_REQUESTED' && stepAllowed(t.proposalStep, p, t)) out.push('extension_approve', 'extension_reject');
+  if (s === 'EXTENSION_REQUESTED' && stepAllowed(t.proposalStep, p, t, isSup)) out.push('extension_approve', 'extension_reject');
   if (isSup && s === 'FINAL_SUPERVISOR_REVIEW') out.push('final_approve', 'final_revision');
   if (s === 'PLAGIARISM_CHECK' && has(p, 'graduate_office')) out.push('plagiarism_pass', 'plagiarism_fail');
   if (s === 'REVIEWER_ASSIGNMENT' && isGM) out.push('assign_reviewers');

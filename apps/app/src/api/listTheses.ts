@@ -36,7 +36,8 @@ export default createEndpoint({
 
     if (input.scope === 'professor') {
       const u = param(p.id);
-      where.push(`(t."supervisorId" = ${u} OR t."advisorId" = ${u} OR EXISTS (
+      where.push(`(t."supervisorId" = ${u} OR t."advisorId" = ${u}
+        OR EXISTS (SELECT 1 FROM "ThesisCommittee" c WHERE c."thesisId" = t.id::text AND c."professorId" = ${u} AND c."isActive" IS TRUE) OR EXISTS (
         SELECT 1 FROM "SupervisorRequestsTheses" l JOIN "SupervisorRequests" r ON r.id = l."supervisorRequestsId"
         WHERE l."thesesId" = t.id AND r."professorId" = ${u} AND r."requestStatus" = 'pending'))`);
     } else if (input.scope === 'group_manager') {
@@ -55,10 +56,11 @@ export default createEndpoint({
         OR sp."studentNumber" ILIKE ${like} OR sp."nationalCode" = ${exact} OR su."fullName" ILIKE ${like}
         OR EXISTS (SELECT 1 FROM "IranDocRecordsTheses" il JOIN "IranDocRecords" ir ON ir.id = il."iranDocRecordsId" WHERE il."thesesId" = t.id AND ir."trackingCode" ILIKE ${like}))`);
     }
+    const SUP1 = `(t."supervisorId" = $1 OR EXISTS (SELECT 1 FROM "ThesisCommittee" c WHERE c."thesisId" = t.id::text AND c."professorId" = $1 AND c."committeeRole" = 'supervisor' AND c."isActive" IS TRUE))`;
     if (input.inboxOnly) {
       const inbox: Record<string, string> = {
-        professor: `(t."status" IN ('WAITING_SUPERVISOR','LITERATURE_SUPERVISOR_REVIEW','FINAL_SUPERVISOR_REVIEW') OR (${step('supervisor')} AND t."supervisorId" = $1)
-          OR (t."supervisorId" = $1 AND EXISTS (SELECT 1 FROM "IranDocSteps" s WHERE s."thesisId" = t.id::text AND s."stage" = 'literature' AND s."stepStatus" = 'submitted' AND s."isActive" IS TRUE)))`,
+        professor: `(t."status" IN ('WAITING_SUPERVISOR','LITERATURE_SUPERVISOR_REVIEW','FINAL_SUPERVISOR_REVIEW') OR (${step('supervisor')} AND ${SUP1})
+          OR (${SUP1} AND EXISTS (SELECT 1 FROM "IranDocSteps" s WHERE s."thesisId" = t.id::text AND s."stage" = 'literature' AND s."stepStatus" = 'submitted' AND s."isActive" IS TRUE)))`,
         group_manager: `(t."status" IN ('GROUP_ASSIGNMENT','GROUP_REVIEW','LITERATURE_GROUP_REVIEW','REVIEWER_ASSIGNMENT') OR ${step('group_manager')})`,
         graduate_office: GRAD_INBOX_SQL,
         finance: step('finance'),

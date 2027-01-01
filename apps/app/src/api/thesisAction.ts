@@ -48,6 +48,7 @@ export default createEndpoint({
     if (!t) bad('پرونده یافت نشد.');
     if (!(await allowedActions(p, t)).includes(input.action)) forbidden('این گذار در وضعیت فعلی یا برای نقش شما مجاز نیست.');
     const comment = input.comment?.trim() ?? '';
+    const committeeIds = async () => { const c = await activeCommittee(t); return [...c.supervisors, ...c.advisors]; };
     if (NEEDS_COMMENT.includes(input.action) && comment.length < 3) bad('ثبت علت/توضیح الزامی است.');
 
     const from = t.status ?? '';
@@ -94,12 +95,14 @@ export default createEndpoint({
       const slot = (await intSetting('defenseSlotHours')) * 3600_000;
       const { records: others } = await zite.theses.findAll({ filters: { status: 'DEFENSE_SCHEDULED' }, limit: 2000 });
       const rv = (await latestReviews(t.id)).map((r) => r.reviewerId);
-      const people = new Set([t.supervisorId, t.advisorId, ...rv].filter(Boolean));
+      const mine = await activeCommittee(t);
+      const people = new Set([...mine.supervisors, ...mine.advisors, ...rv].filter(Boolean));
       for (const o of others) {
         if (o.id === t.id || !o.defenseDate || Math.abs(new Date(o.defenseDate).getTime() - d.getTime()) >= slot) continue;
         if ((o.defenseLocation ?? '').trim() === location.trim()) bad(`تداخل: دفاع پرونده ${o.thesisCode} در همین محل و بازهٔ زمانی است.`);
         const ov = (await latestReviews(o.id)).map((r) => r.reviewerId);
-        if ([o.supervisorId, o.advisorId, ...ov].some((x) => x && people.has(x))) bad(`تداخل: یکی از اعضای هیئت در همین زمان در دفاع پرونده ${o.thesisCode} حضور دارد.`);
+        const oc = await activeCommittee(o);
+        if ([...oc.supervisors, ...oc.advisors, ...ov].some((x) => x && people.has(x))) bad(`تداخل: یکی از اعضای هیئت در همین زمان در دفاع پرونده ${o.thesisCode} حضور دارد.`);
       }
       return d;
     };
@@ -317,7 +320,8 @@ export default createEndpoint({
         const list = input.reviewers ?? [];
         const ids = [...new Set(list.map((r) => r.id))];
         if (ids.length < (await intSetting('minReviewers'))) bad(`حداقل ${await intSetting('minReviewers')} داور انتخاب کنید.`);
-        if (ids.some((id) => id === t.supervisorId || id === t.advisorId || id === t.studentId)) bad('استاد راهنما/مشاور نمی‌تواند داور باشد.');
+        const cm = await activeCommittee(t);
+        if (ids.some((id) => cm.supervisors.includes(id) || cm.advisors.includes(id) || id === t.studentId)) bad('استاد راهنما/مشاور نمی‌تواند داور باشد.');
         const { records: profs } = await zite.profiles.findAll({ filters: { id: { in: ids } }, limit: 50 });
         if (profs.length !== ids.length || profs.some((x) => !x.roles?.includes('reviewer') && !x.roles?.includes('professor'))) bad('داوران انتخاب‌شده معتبر نیستند.');
         const { records: prev } = await zite.reviews.findAll({ filters: { thesis: t.id }, limit: 200 });
@@ -335,7 +339,7 @@ export default createEndpoint({
         upd.defenseDate = d.toISOString();
         upd.defenseLocation = input.defenseLocation!.trim();
         const rv = await latestReviews(t.id);
-        await notifyT([t.studentId ?? '', t.supervisorId ?? '', t.advisorId ?? '', ...rv.map((r) => r.reviewerId ?? '')], 'defense_scheduled', { ...vars(), date: fdate(upd.defenseDate), location: upd.defenseLocation }, t.id);
+        await notifyT([t.studentId ?? '', ...(await committeeIds()), ...rv.map((r) => r.reviewerId ?? '')], 'defense_scheduled', { ...vars(), date: fdate(upd.defenseDate), location: upd.defenseLocation }, t.id);
         to = 'DEFENSE_SCHEDULED';
         break;
       }
@@ -348,7 +352,7 @@ export default createEndpoint({
           record: { label: `${t.thesisCode} — تغییر دفاع`, thesis: t.id, oldDate: t.defenseDate ?? null, newDate: upd.defenseDate, oldLocation: t.defenseLocation ?? null, newLocation: upd.defenseLocation, reason: comment, changedById: p.id },
         });
         const rv = await latestReviews(t.id);
-        await notifyT([t.studentId ?? '', t.supervisorId ?? '', t.advisorId ?? '', ...rv.map((r) => r.reviewerId ?? '')], 'defense_changed',
+        await notifyT([t.studentId ?? '', ...(await committeeIds()), ...rv.map((r) => r.reviewerId ?? '')], 'defense_changed',
           { ...vars(), oldDate: fdate(t.defenseDate), date: fdate(upd.defenseDate), location: upd.defenseLocation, reason: comment }, t.id);
         break;
       }
@@ -375,7 +379,7 @@ export default createEndpoint({
           upd.titleFa = tc.newTitle ?? t.titleFa;
           if (tc.newTitleEn) upd.titleEn = tc.newTitleEn;
           await reviewActiveVersion(t.id, 'topic', 'approved', comment);
-          await notifyT([t.studentId ?? '', t.supervisorId ?? '', t.advisorId ?? ''], 'topic_change', { ...vars(), result: `تأیید نهایی شد. عنوان جدید: ${tc.newTitle}` }, t.id);
+          await notifyT([t.studentId ?? '', ...(await committeeIds())], 'topic_change', { ...vars(), result: `تأیید نهایی شد. عنوان جدید: ${tc.newTitle}` }, t.id);
         }
         await audit({ action: ok ? 'تأیید درخواست تغییر موضوع' : 'رد درخواست تغییر موضوع', actor: p.id, role, thesisId: t.id, comment: `«${tc.oldTitle}» ← «${tc.newTitle}»${comment ? ' | ' + comment : ''}` });
         break;
@@ -424,7 +428,9 @@ export default createEndpoint({
         if (passed) {
           upd.defendedAt = now;
           const rv = await latestReviews(t.id);
-          const names = await profileNames([t.studentId ?? '', t.supervisorId ?? '', t.advisorId ?? '', ...rv.map((r) => r.reviewerId ?? '')]);
+          const cmt = await activeCommittee(t);
+          const ORD = ['اول', 'دوم', 'سوم', 'چهارم', 'پنجم'];
+          const names = await profileNames([t.studentId ?? '', ...(await committeeIds()), ...rv.map((r) => r.reviewerId ?? '')]);
           const stu = t.studentId ? await zite.profiles.findOne({ id: t.studentId }) : undefined;
           const dep = first(t.department) ? await zite.departments.findOne({ id: first(t.department)! }) : undefined;
           const irc = await zite.iranDocRecords.findOne({ filters: { thesis: t.id, isActive: true } });
@@ -445,8 +451,8 @@ table{width:100%;border-collapse:collapse;margin:10px 0}td,th{border:1px solid #
 <div class="box">نمرهٔ نهایی: <b>${sc}</b> از ۲۰ — درجه: <b>${grade}</b></div>
 ${comment ? `<p><b>توضیحات هیئت داوران:</b> ${esc(comment)}</p>` : ''}
 <table class="sig"><tr><th>سمت</th><th>نام</th><th>نمره داوری</th><th>امضا</th></tr>
-<tr><td>استاد راهنما</td><td>${esc(names[t.supervisorId ?? ''])}</td><td>—</td><td></td></tr>
-${t.advisorId ? `<tr><td>استاد مشاور</td><td>${esc(names[t.advisorId])}</td><td>—</td><td></td></tr>` : ''}
+${cmt.supervisors.map((id, i) => `<tr><td>استاد راهنما${cmt.supervisors.length > 1 ? ` ${ORD[i] ?? i + 1}` : ''}</td><td>${esc(names[id])}</td><td>—</td><td></td></tr>`).join('')}
+${cmt.advisors.map((id, i) => `<tr><td>استاد مشاور${cmt.advisors.length > 1 ? ` ${ORD[i] ?? i + 1}` : ''}</td><td>${esc(names[id])}</td><td>—</td><td></td></tr>`).join('')}
 ${rv.map((r) => `<tr><td>${r.reviewerType === 'external' ? 'داور خارجی' : 'داور داخلی'}</td><td>${esc(names[r.reviewerId ?? ''])}</td><td>${r.score ?? '—'}</td><td></td></tr>`).join('')}
 <tr><td>نمایندهٔ تحصیلات تکمیلی</td><td>${esc(p.fullName)}</td><td>—</td><td></td></tr></table>
 <p style="font-size:9pt;color:#555">تاریخ صدور: ${esc(fd(now))} — سامانهٔ کاوش‌یار</p></body></html>`;

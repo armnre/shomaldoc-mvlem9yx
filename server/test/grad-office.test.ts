@@ -56,7 +56,7 @@ describe('graduate office work queues', () => {
   });
   it('nothing to do for the office means the case is not in its inbox', async () => {
     await clearSteps();
-    for (const s of ['THESIS_ACTIVE', 'THESIS_COMPLETED', 'PLAGIARISM_CHECK', 'REVIEWING']) {
+    for (const s of ['THESIS_ACTIVE', 'PLAGIARISM_CHECK', 'REVIEWING']) {
       await setStatus(s);
       expect(await inQueue(), s).toBe(false);
     }

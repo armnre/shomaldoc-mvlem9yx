@@ -75,7 +75,7 @@ function StepRow({ n, s, run }: { n: number; s: Step; run: Run }) {
       {s.canReview && <ReviewBox s={s} run={run} />}
       {s.canSubmit && (open
         ? <SubmitForm s={s} run={run} onClose={() => setOpen(false)} />
-        : <div className="mt-3"><p className="mb-2 text-xs text-muted-foreground">{HELP[s.stage]}</p><Button size="sm" onClick={() => setOpen(true)}>{s.status === 'pending' ? 'ثبت اطلاعات این مرحله' : s.status === 'rejected' ? 'ثبت اطلاعات اصلاح‌شده' : 'ویرایش اطلاعات ثبت‌شده'}</Button></div>)}
+        : <div className="mt-3"><p className="mb-2 text-xs text-muted-foreground">{HELP[s.stage]}</p><Button size="sm" onClick={() => setOpen(true)}>{s.officeEntry ? 'ثبت مستقیم توسط تحصیلات تکمیلی' : s.status === 'pending' ? 'ثبت اطلاعات این مرحله' : s.status === 'rejected' ? 'ثبت اطلاعات اصلاح‌شده' : 'ویرایش اطلاعات ثبت‌شده'}</Button></div>)}
     </li>
   );
 }
@@ -102,12 +102,12 @@ function SubmitForm({ s, run, onClose }: { s: Step; run: Run; onClose: () => voi
   const [files, setFiles] = useState<UploadedFile[]>([]);
   const [busy, setBusy] = useState(false);
   const pctOk = !s.needsPercent || (pct.trim() !== '' && Number(pct) >= 0 && Number(pct) <= 100);
-  const valid = code.trim().length >= 3 && !!date && date <= new Date() && files.length > 0 && pctOk;
+  const valid = code.trim().length >= 3 && !!date && date <= new Date() && (files.length > 0 || s.officeEntry) && pctOk;
   const submit = async () => {
     if (!date) return;
     setBusy(true);
     try {
-      await run({ op: 'submit', stage: s.stage, trackingCode: code.trim(), doneOn: date.toISOString().slice(0, 10), similarityPercent: s.needsPercent ? Number(pct) : undefined, files }, 'اطلاعات مرحله برای بررسی ارسال شد.');
+      await run({ op: 'submit', stage: s.stage, trackingCode: code.trim(), doneOn: date.toISOString().slice(0, 10), similarityPercent: s.needsPercent ? Number(pct) : undefined, files }, s.officeEntry ? 'مرحله ثبت و تأیید شد.' : 'اطلاعات مرحله برای بررسی ارسال شد.');
       onClose();
     } catch (e) { toast.error(errMsg(e)); } finally { setBusy(false); }
   };
@@ -119,8 +119,8 @@ function SubmitForm({ s, run, onClose }: { s: Step; run: Run; onClose: () => voi
         <div className="space-y-1.5"><Label>تاریخ انجام</Label><DatePicker value={date} onChange={setDate} /></div>
         {s.needsPercent && <div className="space-y-1.5"><Label>درصد همانندی (گزارش تیک)</Label><Input type="number" min={0} max={100} step="0.1" dir="ltr" value={pct} onChange={(e) => setPct(e.target.value)} /></div>}
       </div>
-      <div className="space-y-1.5"><Label>{s.fileLabel} (الزامی)</Label><FileUploader files={files} onChange={setFiles} /></div>
-      <div className="flex gap-2"><Button size="sm" onClick={submit} disabled={!valid || busy}>{busy ? 'در حال ارسال…' : 'ارسال برای بررسی'}</Button><Button size="sm" variant="outline" onClick={onClose}>انصراف</Button></div>
+      <div className="space-y-1.5"><Label>{s.fileLabel} ({s.officeEntry ? 'اختیاری' : 'الزامی'})</Label><FileUploader files={files} onChange={setFiles} /></div>
+      <div className="flex gap-2"><Button size="sm" onClick={submit} disabled={!valid || busy}>{busy ? 'در حال ارسال…' : s.officeEntry ? 'ثبت و تأیید توسط تحصیلات تکمیلی' : 'ارسال برای بررسی'}</Button><Button size="sm" variant="outline" onClick={onClose}>انصراف</Button></div>
     </div>
   );
 }

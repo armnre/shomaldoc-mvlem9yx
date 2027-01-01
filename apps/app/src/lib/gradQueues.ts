@@ -10,7 +10,7 @@ export const GRAD_QUEUES = {
   extension: { label: 'تمدید و کمیسیون موارد خاص', sql: `((t."status" = 'EXTENSION_REQUESTED' AND t."proposalStep" = 'graduate_office') OR t."status" = 'SPECIAL_COMMISSION')` },
   plagiarism: { label: 'همانندجویی تیک', sql: `(${stepPending('similarity', 'submitted')} OR (t."status" = 'PLAGIARISM_CHECK' AND ${stepPending('similarity', 'approved')}))` },
   defense: { label: 'زمان‌بندی و ثبت نتیجهٔ دفاع', sql: `t."status" IN ('DEFENSE_SCHEDULING','DEFENSE_SCHEDULED')` },
-  graduation: { label: 'ثبت ایرانداک و فارغ‌التحصیلی', sql: `(t."status" = 'GRADUATION_PROCESS' OR ${stepPending('registration', 'submitted')} OR (t."status" = 'THESIS_COMPLETED' AND ${stepPending('registration', 'approved')}))` },
+  graduation: { label: 'ثبت ایرانداک و فارغ‌التحصیلی', sql: `(t."status" IN ('THESIS_COMPLETED','GRADUATION_PROCESS') OR ${stepPending('registration', 'submitted')})` },
 } as const;
 export type GradQueue = keyof typeof GRAD_QUEUES;
 export const GRAD_QUEUE_KEYS = Object.keys(GRAD_QUEUES) as GradQueue[];
